@@ -33,3 +33,12 @@ FUNZIONI INCLUSE
 - Esportazione e ripristino backup JSON.
 
 Prima dell'uso continuativo, verificare gli importi e le scadenze con le app/quietanze originali.
+
+AGGIORNAMENTO INTERFACCIA iPHONE
+- Moduli con larghezza vincolata allo schermo.
+- Campi data e numerici con larghezza massima e dimensionamento mobile.
+- Su schermi piccoli i campi affiancati diventano verticali.
+- Pulsanti di conferma mantenuti visibili nella finestra scorrevole.
+
+NOTA SUL CALENDARIO
+Il calendario mostra scadenze di rate, spese e previsioni, non gli ordini senza rate. Un ordine Scalapay appare nel calendario solo dopo aver creato le sue rate e assegnato le date di scadenza.
