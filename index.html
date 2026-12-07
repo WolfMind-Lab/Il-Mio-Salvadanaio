@@ -34,16 +34,19 @@ label{display:block;font-size:12px;font-weight:750;color:#565a70;margin:8px 0 4p
 .nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;padding:7px 5px calc(7px + env(safe-area-inset-bottom));z-index:5;overflow:visible}
 .nav button{min-width:0;width:100%;flex:none;white-space:nowrap;line-height:1.15}
 .nav button span{line-height:1.1}.nav button{background:transparent;color:#85889b;padding:4px 1px;font-size:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;flex:1}.nav button span{font-size:18px}.nav button.active{color:var(--purple)}
-dialog{border:0;border-radius:20px;padding:16px;width:calc(100vw - 24px);max-width:480px;max-height:calc(100dvh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;margin:auto;box-shadow:0 20px 70px #0004}
+dialog{border:0;border-radius:20px;padding:16px;width:calc(100vw - 24px);max-width:480px;height:auto;max-height:calc(100dvh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:hidden;overscroll-behavior:contain;margin:auto;box-shadow:0 20px 70px #0004}
 dialog::backdrop{background:#17172b88}
-dialog form,dialog #body{min-width:0;width:100%}
-dialog form{display:flex;flex-direction:column;max-height:inherit}
-dialog #body{overflow:visible;min-height:0}
-.dlg-actions{position:sticky;bottom:-16px;background:white;padding:12px 0 2px;display:flex;gap:8px;border-top:1px solid var(--line);margin-top:12px}
+dialog form{display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-width:0;width:100%;height:100%;max-height:calc(100dvh - 52px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+dialog #body{min-width:0;width:100%;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:0 1px 8px;-webkit-overflow-scrolling:touch}
+.dlg-actions{position:relative;bottom:auto;z-index:2;background:#fff;padding:12px 0 0;display:flex;gap:8px;border-top:1px solid var(--line);margin-top:8px}
 .dlg-actions>*{flex:1;min-width:0}
 dialog h2{margin:0 0 10px;font-size:21px}
-dialog input,dialog select{font-size:16px}
-@media(max-height:740px){dialog{max-height:calc(100dvh - 12px - env(safe-area-inset-top) - env(safe-area-inset-bottom));padding:13px}}.dlg-actions>*{flex:1}
+dialog input,dialog select,dialog textarea{font-size:16px;min-width:0;max-width:100%}
+dialog input[type="date"]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+dialog .formgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+dialog .formgrid>div{min-width:0;max-width:100%}
+@media(max-width:420px){dialog .formgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-height:740px){dialog{max-height:calc(100dvh - 12px - env(safe-area-inset-top) - env(safe-area-inset-bottom));padding:13px}dialog form{max-height:calc(100dvh - 40px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}}.dlg-actions>*{flex:1}
 @media(max-width:420px){.nav button{font-size:9px}.nav button span{font-size:17px}.formgrid{grid-template-columns:minmax(0,1fr)}.grid.four{grid-template-columns:repeat(2,minmax(0,1fr))}.title{font-size:23px}}
 @media(min-width:650px){main{padding:22px}.grid.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style></head>
