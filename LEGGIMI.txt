@@ -1,44 +1,40 @@
-IL MIO SALVADANAIO — PACCHETTO PWA
+IL MIO SALVADANAIO — PACCHETTO PWA LOCALE CONSOLIDATO
 
-CONTENUTO
-- index.html: interfaccia responsive per iPhone
-- app.js: gestione ordini, rate, spese, previsioni, calendario, modifiche e calcoli
-- manifest.json e icone: metadati PWA
-- sw.js: cache offline della shell dell'app
+ARCHITETTURA
+- Archivio locale nel browser del tuo iPhone tramite localStorage.
+- Nessun account, server, database remoto o sincronizzazione cloud.
+- Lucia, Mamma ed Enzo sono soggetti contabili gestiti da un unico dispositivo.
+- La PWA richiede pubblicazione su un hosting HTTPS per essere aggiunta alla schermata Home; i file ZIP da soli non si installano direttamente come PWA.
 
-AVVIO E PUBBLICAZIONE
-1. Caricare tutti i file nella stessa cartella di un hosting statico con HTTPS.
+FUNZIONI
+1. Dashboard mensile: totale generale, quote di Lucia/Mamma/Enzo, importi non assegnati, rate/uscite aperte, pagato, spese registrate e scaduto.
+2. Ordini Scalapay: account intestatario (Mio/Mamma/Enzo), importo ordine, residuo, date, modifica ed eliminazione.
+3. Rate Scalapay: generazione rate con ripartizione al centesimo; inserimento di una rata con quote multiple per Lucia, Mamma ed Enzo; pagatore per ogni quota; account, data, stato, modifica e pagamento separato delle quote.
+4. SOGET e Comune: piani rateali, pagatori, scadenze, stato, residui e modifiche delle singole rate.
+5. Spese e abbonamenti: categoria, importo totale, quota individuale, data, stato, modifica e pagamento.
+6. Previsioni: uscite future e proiezione dei successivi 12 mesi, distinte dagli importi effettivamente da pagare.
+7. Calendario: filtro per mese, persona e tipologia.
+8. Storico: riepilogo mensile dell'anno selezionato.
+9. Backup: esportazione JSON e ripristino.
+
+INSTALLAZIONE PWA SU IPHONE
+1. Caricare TUTTI i file della cartella su un hosting statico HTTPS.
 2. Aprire l'indirizzo pubblicato con Safari su iPhone.
 3. Toccare Condividi > Aggiungi alla schermata Home.
+4. Avviare l'app dall'icona. Il service worker memorizza la shell per l'uso offline.
 
-DATI
-- I dati vengono salvati localmente nel browser tramite localStorage.
-- Usare Impostazioni > Esporta backup per creare copie JSON.
-- Per ripristinare: selezionare il backup JSON da Impostazioni.
-- Non cancellare i dati del sito/browser senza prima esportare un backup.
+DATI E SICUREZZA
+- Esportare regolarmente il backup da Altro > Esporta backup JSON e conservarlo in File/iCloud Drive.
+- Importare un backup sostituisce l'archivio corrente: esportare prima i dati attuali.
+- Non cancellare i dati del sito/Safari prima di avere un backup.
+- Il salvataggio locale del browser non è un database remoto garantito: iOS può eliminare i dati del sito in alcune circostanze.
+- Nessuna notifica push e nessun collegamento automatico a Scalapay, SOGET o Comune.
+- Non inserire password, credenziali o dati completi di carte.
+- Per una rata condivisa, le quote inserite devono sommare esattamente all'importo complessivo. La dashboard mostra separatamente importi da assegnare/condivisi per non nasconderli.
 
-LIMITI IMPORTANTI
-- Questa versione non include un backend remoto, account utente o sincronizzazione tra dispositivi.
-- Non invia notifiche push o promemoria in background.
-- Le date e gli importi delle rate devono essere verificati e inseriti dall'utente.
-- Gli ordini iniziali importati dallo screenshot sono soltanto i cinque ordini dell'account Mamma; non sono state inventate scadenze o rate mancanti.
-
-FUNZIONI INCLUSE
-- Tre account Scalapay distinti.
-- Ordini e generazione piano rate con assegnazione individuale.
-- Modifica, eliminazione e stato pagato/da pagare.
-- Spese, SOGET, Comune, uscite future.
-- Totali mensili individuali e complessivi.
-- Calendario filtrabile per mese, persona e tipologia.
-- Esportazione e ripristino backup JSON.
-
-Prima dell'uso continuativo, verificare gli importi e le scadenze con le app/quietanze originali.
-
-AGGIORNAMENTO INTERFACCIA iPHONE
-- Moduli con larghezza vincolata allo schermo.
-- Campi data e numerici con larghezza massima e dimensionamento mobile.
-- Su schermi piccoli i campi affiancati diventano verticali.
-- Pulsanti di conferma mantenuti visibili nella finestra scorrevole.
-
-NOTA SUL CALENDARIO
-Il calendario mostra scadenze di rate, spese e previsioni, non gli ordini senza rate. Un ordine Scalapay appare nel calendario solo dopo aver creato le sue rate e assegnato le date di scadenza.
+VERIFICHE E LIMITI
+- JavaScript verificato con il controllo sintattico Node.js.
+- Verificati con test aritmetici i casi di ripartizione al centesimo e quadratura delle quote.
+- Verificati staticamente i riferimenti tra schermate e funzioni principali.
+- Non è possibile certificare assenza assoluta di bug né collaudare ogni versione iOS/Safari in questo ambiente. Prima di caricare dati reali, fare una prova con dati fittizi e poi esportare un backup.
+- Gli importi e le date effettivi vanno inseriti manualmente confrontandoli con le app/avvisi originali.
