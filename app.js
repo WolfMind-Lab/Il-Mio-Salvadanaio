@@ -15,17 +15,17 @@ if(!db||!db.orders)db={orders:[],rates:[],debts:[],expenses:[],future:[]};
 try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(db));render()}catch(e){alert('Impossibile salvare i dati: lo spazio locale potrebbe essere esaurito. Esporta subito un backup e libera spazio.');throw e}}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function go(id){if(id==='calendar')$('calMonth').value=$('month').value;document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));let active=['debtsPage','history','settings','future','more'].includes(id)?'more':id;document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===active));}
+function go(id){if(id==='calendar')renderCalendar();document.querySelector('header').classList.toggle('compact',id!=='home');document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));let active=['debtsPage','history','settings','future','more'].includes(id)?'more':id;document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===active));}
 function openForm(title,html,fn){$('dlgTitle').textContent=title;$('body').innerHTML=html;$('dlg').showModal();$('form').onsubmit=e=>{e.preventDefault();let d=Object.fromEntries(new FormData(e.target).entries());if(fn(d)===false)return;$('dlg').close();save()}}
 function opts(arr,selected){return arr.map(x=>`<option ${x===selected?'selected':''}>${esc(x)}</option>`).join('')}
 const dateLocal=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const personSelect=(val='Lucia',allowUnknown=true)=>`<select name="person">${opts(PEOPLE.concat(allowUnknown?['Da definire','Condivisa']:[]),val)}</select>`;
-function monthSetup(){let s=$('month'),d=new Date(),a=[];for(let i=-12;i<=18;i++){let x=new Date(d.getFullYear(),d.getMonth()+i,1),v=x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0');a.push([v,x.toLocaleDateString('it-IT',{month:'long',year:'numeric'})])}s.innerHTML=a.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('');$('calMonth').innerHTML=s.innerHTML;s.value=today().slice(0,7);$('calMonth').value=s.value;let years=[d.getFullYear()-2,d.getFullYear()-1,d.getFullYear(),d.getFullYear()+1];$('yearFilter').innerHTML=years.map(y=>`<option>${y}</option>`).join('');$('yearFilter').value=d.getFullYear()}
+function monthSetup(){let s=$('month'),d=new Date(),a=[];for(let i=-12;i<=18;i++){let x=new Date(d.getFullYear(),d.getMonth()+i,1),v=x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0');a.push([v,x.toLocaleDateString('it-IT',{month:'long',year:'numeric'})])}s.innerHTML=a.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('');s.value=today().slice(0,7);let years=[d.getFullYear()-2,d.getFullYear()-1,d.getFullYear(),d.getFullYear()+1];$('yearFilter').innerHTML=years.map(y=>`<option>${y}</option>`).join('');$('yearFilter').value=d.getFullYear()}
 function inMonth(d,m){return d&&d.slice(0,7)===m}
 function allItems(m){let a=[];db.rates.forEach(x=>a.push({kind:'Rata',date:x.due,name:x.label,person:x.person,amount:+x.amount,status:x.status,id:x.id}));db.debts.forEach(x=>x.installments.forEach((r,i)=>{let sh=r.shares||{[r.person||'Lucia']:+r.amount};Object.entries(sh).forEach(([person,amount])=>{if(+amount>0)a.push({kind:'Debito',date:r.due,name:x.name+' · rata '+(i+1),person,amount:+amount,status:r.shareStatus?.[person]||r.status,id:r.id,planId:x.id})})}));db.expenses.forEach(x=>a.push({kind:'Spesa',date:x.due,name:x.name,person:x.person,amount:+x.share,status:x.status,id:x.id}));db.future.forEach(x=>a.push({kind:'Previsione',date:x.due,name:x.name,person:x.person,amount:+x.share,status:'Prevista',id:x.id}));return a.filter(x=>inMonth(x.date,m))}
 function render(){
  let m=$('month').value||today().slice(0,7);
- if($('calMonth').value!==m)$('calMonth').value=m;$('headerMonth').textContent=new Date(m+'-01T12:00:00').toLocaleDateString('it-IT',{month:'long',year:'numeric'}).toLocaleUpperCase('it-IT');$('calMonth').value=m;
+ $('headerMonth').textContent=new Date(m+'-01T12:00:00').toLocaleDateString('it-IT',{month:'long',year:'numeric'}).toLocaleUpperCase('it-IT');
  let items=allItems(m),open=items.filter(x=>x.status==='Da pagare'),paid=items.filter(x=>x.status==='Pagata');
  let sums=Object.fromEntries([...PEOPLE,'Papà'].map(p=>[p,open.filter(x=>x.person===p).reduce((s,x)=>s+x.amount,0)]));
  $('heroMine').textContent=euro(sums.Lucia);$('mLucia').textContent=euro(sums.Lucia);$('mMamma').textContent=euro(sums.Mamma);$('mEnzo').textContent=euro(sums.Enzo);$('mPapa').textContent=euro(sums['Papà']);$('mTotal').textContent=euro(open.reduce((s,x)=>s+x.amount,0));$('mOpen').textContent=open.length;$('mPaid').textContent=euro(paid.reduce((s,x)=>s+x.amount,0));$('mExpenses').textContent=euro(items.filter(x=>x.kind==='Spesa').reduce((a,x)=>a+x.amount,0));$('mOverdue').textContent=euro(open.filter(x=>x.date<today()).reduce((a,x)=>a+x.amount,0));$('mUnassigned').textContent=euro(open.filter(x=>![...PEOPLE,'Papà'].includes(x.person)).reduce((a,x)=>a+x.amount,0));
@@ -85,9 +85,35 @@ function renderForecast12(){
  for(let i=0;i<12;i++){let d=new Date(start.getFullYear(),start.getMonth()+i,1),m=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),items=allItems(m).filter(x=>x.status==='Da pagare'||x.status==='Prevista'),total=items.reduce((a,x)=>a+x.amount,0);out.push({m,total,items})}
  $('forecast12').innerHTML=out.map(x=>`<div class="card"><div class="row"><b>${new Date(x.m+'-01T12:00:00').toLocaleDateString('it-IT',{month:'long',year:'numeric'})}</b><b>${euro(x.total)}</b></div><div class="meta">${x.items.length} uscite previste o da pagare</div>${x.items.length?x.items.map(y=>`<div class="meta">${esc(y.date)} · ${esc(y.name)} · ${esc(y.person)} · ${euro(y.amount)} · ${esc(y.status)}</div>`).join(''):'<div class="meta">Nessuna uscita registrata</div>'}</div>`).join('');
 }
-function renderCalendar(){let m=$('calMonth').value,p=$('calPerson').value,t=$('calType').value,a=allItems(m).filter(x=>(!p||x.person===p)&&(!t||x.kind===({Rate:'Rata',Debiti:'Debito',Spese:'Spesa',Previsioni:'Previsione'}[t]))).sort((x,y)=>x.date.localeCompare(y.date));$('calList').innerHTML=a.length?a.map(itemHTML).join(''):'<div class="empty">Nessuna scadenza nel mese selezionato.</div>'}
+let selectedCalendarDay='';
+function shiftMonth(delta){
+ let d=new Date(($('month').value||today().slice(0,7))+'-01T12:00:00');
+ d.setMonth(d.getMonth()+delta);
+ $('month').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+ selectedCalendarDay='';render();renderCalendar();
+}
+function renderCalendar(){
+ let m=$('month').value||today().slice(0,7),p=$('calPerson').value,t=$('calType').value;
+ let all=allItems(m).filter(x=>(!p||x.person===p)&&(!t||x.kind===({Rate:'Rata',Debiti:'Debito',Spese:'Spesa',Previsioni:'Previsione'}[t]))).sort((x,y)=>x.date.localeCompare(y.date));
+ let [yy,mm]=m.split('-').map(Number),first=new Date(yy,mm-1,1),offset=(first.getDay()+6)%7,days=new Date(yy,mm,0).getDate(),prevDays=new Date(yy,mm-1,0).getDate();
+ $('calendarMonthLabel').textContent=first.toLocaleDateString('it-IT',{month:'long',year:'numeric'});
+ let cells=[];
+ for(let i=0;i<42;i++){
+  let dayNum,iso,inMonthFlag;
+  if(i<offset){dayNum=prevDays-offset+i+1;iso=dateLocal(new Date(yy,mm-2,dayNum));inMonthFlag=false}
+  else if(i>=offset+days){dayNum=i-offset-days+1;iso=dateLocal(new Date(yy,mm,dayNum));inMonthFlag=false}
+  else{dayNum=i-offset+1;iso=yy+'-'+String(mm).padStart(2,'0')+'-'+String(dayNum).padStart(2,'0');inMonthFlag=true}
+  let count=all.filter(x=>x.date===iso).length,cl=[inMonthFlag?'':'muted-day',iso===today()?'today':'',iso===selectedCalendarDay?'selected':''].join(' ');
+  cells.push(`<button class="calendar-day ${cl}" onclick="selectCalendarDay('${inMonthFlag?iso:''}')"><span>${dayNum}</span><span class="day-dots">${count?'<i></i>'.repeat(Math.min(count,3)):''}</span></button>`);
+ }
+ $('calendarGrid').innerHTML='<div class="calendar-grid">'+['Lun','Mar','Mer','Gio','Ven','Sab','Dom'].map(x=>`<div class="calendar-weekday">${x}</div>`).join('')+cells.join('')+'</div>';
+ let shown=selectedCalendarDay?all.filter(x=>x.date===selectedCalendarDay):all;
+ $('agendaTitle').textContent=selectedCalendarDay?'Scadenze del '+new Date(selectedCalendarDay+'T12:00:00').toLocaleDateString('it-IT',{day:'numeric',month:'long'}):'Scadenze del mese';
+ $('calList').innerHTML=shown.length?shown.map(itemHTML).join(''):'<div class="empty">'+(selectedCalendarDay?'Nessuna scadenza in questo giorno.':'Nessuna scadenza nel mese selezionato.')+'</div>';
+}
+function selectCalendarDay(day){selectedCalendarDay=day;renderCalendar()}
 function renderHistory(){let y=+$('yearFilter').value,all=[];for(let m=1;m<=12;m++){let key=y+'-'+String(m).padStart(2,'0'),it=allItems(key),open=it.filter(x=>x.status==='Da pagare'),paid=it.filter(x=>x.status==='Pagata');all.push({key,open:open.reduce((s,x)=>s+x.amount,0),paid:paid.reduce((s,x)=>s+x.amount,0)})}$('historyContent').innerHTML=all.map(x=>`<div class="card row"><div><b>${new Date(x.key+'-01T12:00:00').toLocaleDateString('it-IT',{month:'long'})}</b><div class="meta">Da pagare ${euro(x.open)} · Pagato ${euro(x.paid)}</div></div><div class="amount">${euro(x.open+x.paid)}</div></div>`).join('')}
 function backup(){let blob=new Blob([JSON.stringify({app:'Il Mio Salvadanaio',version:1,exportedAt:new Date().toISOString(),data:db},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='backup-il-mio-salvadanaio-'+today()+'.json';a.click();URL.revokeObjectURL(a.href)}
 function restore(){let f=$('restoreFile').files[0];if(!f)return alert('Seleziona un backup JSON.');let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result),d=x.data||x;if(!d.orders||!d.rates||!d.debts||!d.expenses||!d.future)throw Error();if(!confirm('Il ripristino sostituirà i dati presenti. Continuare?'))return;db=d;save();alert('Backup ripristinato.')}catch(e){alert('Backup non valido o incompatibile.')}};r.readAsText(f)}
-monthSetup();$('month').addEventListener('change',()=>{render();renderCalendar()});$('calMonth').addEventListener('change',()=>{let v=$('calMonth').value;if(v){$('month').value=v;render();renderCalendar()}});$('rfPerson').addEventListener('change',render);$('rfStatus').addEventListener('change',render);$('calPerson').addEventListener('change',renderCalendar);$('calType').addEventListener('change',renderCalendar);$('yearFilter').addEventListener('change',renderHistory);render();
+monthSetup();$('month').addEventListener('change',()=>{selectedCalendarDay='';render();renderCalendar()});$('rfPerson').addEventListener('change',render);$('rfStatus').addEventListener('change',render);$('calPerson').addEventListener('change',renderCalendar);$('calType').addEventListener('change',renderCalendar);$('yearFilter').addEventListener('change',renderHistory);render();renderCalendar();
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
