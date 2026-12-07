@@ -1,40 +1,51 @@
-IL MIO SALVADANAIO — PACCHETTO PWA LOCALE CONSOLIDATO
+IL MIO SALVADANAIO — AGGIORNAMENTO INTERFACCIA E RIPARTIZIONE SOGET
 
-ARCHITETTURA
-- Archivio locale nel browser del tuo iPhone tramite localStorage.
-- Nessun account, server, database remoto o sincronizzazione cloud.
-- Lucia, Mamma ed Enzo sono soggetti contabili gestiti da un unico dispositivo.
-- La PWA richiede pubblicazione su un hosting HTTPS per essere aggiunta alla schermata Home; i file ZIP da soli non si installano direttamente come PWA.
+CONTENUTO
+- PWA per uso locale sul singolo iPhone.
+- Ordini e rate Scalapay con tre intestatari: Mio, Mamma, Enzo.
+- Spese, abbonamenti e uscite future.
+- Previsioni a 12 mesi, calendario e storico.
+- Backup JSON e ripristino.
 
-FUNZIONI
-1. Dashboard mensile: totale generale, quote di Lucia/Mamma/Enzo, importi non assegnati, rate/uscite aperte, pagato, spese registrate e scaduto.
-2. Ordini Scalapay: account intestatario (Mio/Mamma/Enzo), importo ordine, residuo, date, modifica ed eliminazione.
-3. Rate Scalapay: generazione rate con ripartizione al centesimo; inserimento di una rata con quote multiple per Lucia, Mamma ed Enzo; pagatore per ogni quota; account, data, stato, modifica e pagamento separato delle quote.
-4. SOGET e Comune: piani rateali, pagatori, scadenze, stato, residui e modifiche delle singole rate.
-5. Spese e abbonamenti: categoria, importo totale, quota individuale, data, stato, modifica e pagamento.
-6. Previsioni: uscite future e proiezione dei successivi 12 mesi, distinte dagli importi effettivamente da pagare.
-7. Calendario: filtro per mese, persona e tipologia.
-8. Storico: riepilogo mensile dell'anno selezionato.
-9. Backup: esportazione JSON e ripristino.
+CORREZIONI DI QUESTA REVISIONE
+1. Navigazione inferiore riordinata in sette voci leggibili: Home, Ordini, Rate, Spese, Previsioni, Calendario, Altro. SOGET/Comune, Storico e Backup sono raccolti in Altro.
+2. Il mese selezionato nella Home e quello del Calendario sono sincronizzati. Se cambi mese in una schermata, l'altra si aggiorna sullo stesso periodo.
+3. Le date generate per le rate usano il calendario locale, evitando lo slittamento di un giorno dovuto alla conversione UTC.
+4. SOGET e Comune consentono una ripartizione per ogni rata tra Lucia e Papà. In creazione si inserisce la percentuale di Lucia; Papà copre la parte restante. Le quote sono calcolate al centesimo.
+5. Ogni singola rata del piano consente di correggere gli importi di Lucia e Papà, con controllo che la somma coincida esattamente con il totale della rata.
+6. Il pagamento può essere registrato separatamente per Lucia e Papà. I residui individuali e il totale del piano si aggiornano di conseguenza.
+7. I piani già presenti nel browser vengono migrati conservando il pagatore precedente, senza azzerare il registro.
+8. Il riepilogo include la quota di Papà e la sezione Previsioni mostra la proiezione dei successivi 12 mesi.
 
-INSTALLAZIONE PWA SU IPHONE
-1. Caricare TUTTI i file della cartella su un hosting statico HTTPS.
-2. Aprire l'indirizzo pubblicato con Safari su iPhone.
-3. Toccare Condividi > Aggiungi alla schermata Home.
-4. Avviare l'app dall'icona. Il service worker memorizza la shell per l'uso offline.
+COME USARE LA RIPARTIZIONE SOGET
+- Apri Altro > SOGET e Comune > + Piano.
+- Inserisci ente, descrizione, importo totale, numero rate, prima scadenza e intervallo.
+- Inserisci la percentuale a carico di Lucia. La quota restante viene assegnata a Papà.
+- Per una singola rata, usa Modifica quote per correggere importo totale, scadenza, ripartizione e stato di pagamento individuale.
+- Registra separatamente il pagamento della quota Lucia e della quota Papà.
 
-DATI E SICUREZZA
-- Esportare regolarmente il backup da Altro > Esporta backup JSON e conservarlo in File/iCloud Drive.
-- Importare un backup sostituisce l'archivio corrente: esportare prima i dati attuali.
-- Non cancellare i dati del sito/Safari prima di avere un backup.
-- Il salvataggio locale del browser non è un database remoto garantito: iOS può eliminare i dati del sito in alcune circostanze.
-- Nessuna notifica push e nessun collegamento automatico a Scalapay, SOGET o Comune.
-- Non inserire password, credenziali o dati completi di carte.
-- Per una rata condivisa, le quote inserite devono sommare esattamente all'importo complessivo. La dashboard mostra separatamente importi da assegnare/condivisi per non nasconderli.
+MESE
+- Il selettore della Home controlla il mese del riepilogo.
+- Il selettore del Calendario è dello stesso tipo della Home, contiene lo stesso intervallo di mesi e aggiorna anche la Home.
+- Le date delle rate sono memorizzate nel formato ISO locale AAAA-MM-GG.
 
-VERIFICHE E LIMITI
-- JavaScript verificato con il controllo sintattico Node.js.
-- Verificati con test aritmetici i casi di ripartizione al centesimo e quadratura delle quote.
-- Verificati staticamente i riferimenti tra schermate e funzioni principali.
-- Non è possibile certificare assenza assoluta di bug né collaudare ogni versione iOS/Safari in questo ambiente. Prima di caricare dati reali, fare una prova con dati fittizi e poi esportare un backup.
-- Gli importi e le date effettivi vanno inseriti manualmente confrontandoli con le app/avvisi originali.
+INSTALLAZIONE
+- Pubblicare tutti i file su hosting HTTPS.
+- Aprire l'indirizzo con Safari su iPhone > Condividi > Aggiungi alla schermata Home.
+- Dopo l'aggiornamento, riaprire la PWA con connessione internet una volta per scaricare i nuovi file.
+
+DATI
+- Il registro è locale nel browser del dispositivo. Non sincronizza i dati con gli altri telefoni.
+- Esportare regolarmente il backup JSON e conservarlo in File/iCloud Drive.
+- Prima di ripristinare, esportare il registro attuale: l'importazione sostituisce i dati presenti.
+- Non cancellare i dati di Safari senza aver prima salvato un backup.
+
+VERIFICHE
+- Controllo sintattico JavaScript con Node.js: superato.
+- Riferimenti tra elementi HTML e funzioni: controllati.
+- Controlli aritmetici sulle ripartizioni: verificati su casi di test.
+- Non è possibile certificare assenza assoluta di bug né collaudare tutte le versioni iOS/Safari in questo ambiente. Prima di inserire dati reali, fare una prova con dati fittizi ed esportare un backup.
+
+NAVIGAZIONE IPHONE: la barra principale contiene Home, Ordini, Rate, Spese, Calendario e Altro. Da Altro si raggiungono SOGET/Comune, Previsioni, Storico e Impostazioni.
+MESE: il selettore della Panoramica e quello del Calendario sono sincronizzati; cambiando mese in una schermata, l'altra si aggiorna sullo stesso periodo.
+SOGET: ogni rata può essere suddivisa tra Lucia e Papà. Il sistema calcola la quota residua di Papà come differenza iniziale e consente di correggere entrambe le quote per ogni rata. I pagamenti delle due quote sono indipendenti.
