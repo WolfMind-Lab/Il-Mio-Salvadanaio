@@ -27,6 +27,32 @@ input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);borde
 hr{border:0;border-top:1px solid var(--line);margin:13px 0}
 dialog{border:0;border-radius:20px;padding:20px;width:min(92vw,480px);box-shadow:0 20px 70px #0004}dialog::backdrop{background:#17172b88}.dialog-actions{display:flex;gap:8px;margin-top:10px}.dialog-actions>*{flex:1}
 @media(min-width:650px){main{padding:22px}.grid.four{grid-template-columns:repeat(4,1fr)}}
+
+/* iOS Safari: prevent focus zoom and keep modal within the visual viewport */
+html { -webkit-text-size-adjust: 100%; }
+input, select, textarea, button { font-size: 16px; }
+dialog {
+  width: min(480px, calc(100vw - 28px));
+  max-width: calc(100vw - 28px);
+  max-height: min(82dvh, 760px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
+  margin: auto;
+  padding: 18px;
+  -webkit-overflow-scrolling: touch;
+}
+dialog form, #modalBody { min-width: 0; width: 100%; }
+dialog input, dialog select, dialog textarea { min-width: 0; width: 100%; }
+dialog .formgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+dialog .formgrid > div { min-width: 0; }
+@media (max-width: 420px) {
+  dialog { width: calc(100vw - 20px); max-width: calc(100vw - 20px); padding: 16px; }
+  dialog .formgrid { grid-template-columns: minmax(0, 1fr); }
+  dialog .dialog-actions { position: sticky; bottom: -16px; background: #fff; padding: 10px 0 2px; }
+}
+
 </style>
 </head>
 <body>
