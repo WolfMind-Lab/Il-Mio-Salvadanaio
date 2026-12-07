@@ -96,6 +96,12 @@ dialog .formgrid > div { min-width: 0; }
  <div class="notice">Le spese previste restano separate dai pagamenti effettivi, così non vengono conteggiate due volte.</div>
  <div id="futureList"></div>
 </section>
+<section id="calendar" class="section">
+ <div class="section-head"><h2>Calendario scadenze</h2></div>
+ <label>Mese</label><input id="calendarMonth" type="month">
+ <div class="formgrid"><div><label>Persona</label><select id="calendarPerson"><option value="">Tutti</option><option>Lucia</option><option>Mamma</option><option>Enzo</option></select></div><div><label>Tipo</label><select id="calendarType"><option value="">Tutti</option><option>Rate</option><option>Spese</option><option>Previsioni</option></select></div></div>
+ <div id="calendarList"></div>
+</section>
 <section id="settings" class="section">
  <div class="section-head"><h2>Impostazioni e backup</h2></div>
  <div class="card"><b>Persone gestite</b><p class="muted">Lucia · Mamma · Enzo</p><p class="muted">Ogni rata ha un pagatore previsto, una scadenza, un importo e uno stato indipendenti.</p></div>
@@ -109,7 +115,7 @@ dialog .formgrid > div { min-width: 0; }
  <button data-page="orders" onclick="showPage('orders')"><span>▣</span>Ordini</button>
  <button data-page="rates" onclick="showPage('rates')"><span>◷</span>Rate</button>
  <button data-page="expenses" onclick="showPage('expenses')"><span>↗</span>Spese</button>
- <button data-page="future" onclick="showPage('future')"><span>▦</span>Previsioni</button>
+ <button data-page="future" onclick="showPage('future')"><span>▦</span>Previsioni</button><button data-page="calendar" onclick="showPage('calendar')"><span>▤</span>Calendario</button>
 </nav>
 <dialog id="modal"><form id="modalForm" method="dialog"><h2 id="modalTitle">Nuovo elemento</h2><div id="modalBody"></div><div class="dialog-actions"><button type="button" class="secondary" onclick="modal.close()">Annulla</button><button type="submit">Salva</button></div></form></dialog>
 <script src="app.js"></script>

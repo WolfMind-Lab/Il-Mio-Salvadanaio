@@ -1,0 +1,35 @@
+IL MIO SALVADANAIO — PACCHETTO PWA
+
+CONTENUTO
+- index.html: interfaccia responsive per iPhone
+- app.js: gestione ordini, rate, spese, previsioni, calendario, modifiche e calcoli
+- manifest.json e icone: metadati PWA
+- sw.js: cache offline della shell dell'app
+
+AVVIO E PUBBLICAZIONE
+1. Caricare tutti i file nella stessa cartella di un hosting statico con HTTPS.
+2. Aprire l'indirizzo pubblicato con Safari su iPhone.
+3. Toccare Condividi > Aggiungi alla schermata Home.
+
+DATI
+- I dati vengono salvati localmente nel browser tramite localStorage.
+- Usare Impostazioni > Esporta backup per creare copie JSON.
+- Per ripristinare: selezionare il backup JSON da Impostazioni.
+- Non cancellare i dati del sito/browser senza prima esportare un backup.
+
+LIMITI IMPORTANTI
+- Questa versione non include un backend remoto, account utente o sincronizzazione tra dispositivi.
+- Non invia notifiche push o promemoria in background.
+- Le date e gli importi delle rate devono essere verificati e inseriti dall'utente.
+- Gli ordini iniziali importati dallo screenshot sono soltanto i cinque ordini dell'account Mamma; non sono state inventate scadenze o rate mancanti.
+
+FUNZIONI INCLUSE
+- Tre account Scalapay distinti.
+- Ordini e generazione piano rate con assegnazione individuale.
+- Modifica, eliminazione e stato pagato/da pagare.
+- Spese, SOGET, Comune, uscite future.
+- Totali mensili individuali e complessivi.
+- Calendario filtrabile per mese, persona e tipologia.
+- Esportazione e ripristino backup JSON.
+
+Prima dell'uso continuativo, verificare gli importi e le scadenze con le app/quietanze originali.
