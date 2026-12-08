@@ -149,3 +149,11 @@ Nel modulo "Modifica quota SOGET / Comune":
 - Il riepilogo mostra se la somma è corretta o quanto resta da assegnare.
 - Dopo il salvataggio, una ripartizione modificata manualmente viene conservata e non più sovrascritta dal calcolo automatico.
 - Le altre rate non modificate manualmente continuano a seguire la percentuale calcolata dalle rate completamente pagate.
+
+AGGIORNAMENTO v17 — TOTALE EFFETTIVAMENTE PAGATO
+Nel riepilogo complessivo di tutte le cartelle SOGET e Comune sono ora mostrati:
+- Pagato da Lucia: somma delle sole quote di Lucia contrassegnate come Pagata.
+- Pagato da Papà: somma delle sole quote di Papà contrassegnate come Pagata.
+- Totale effettivamente pagato: somma dei pagamenti registrati per entrambi.
+- Residuo individuale e totale, sempre distinti dai pagamenti effettuati.
+I calcoli sono effettuati in centesimi. Non vengono modificati i dati esistenti.
