@@ -1,5 +1,5 @@
 const KEY='miosalvadanaio_local_vfinal';
-const $=id=>document.getElementById(id), euro=n=>new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'}).format(Number(n)||0), today=()=>{let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}, uid=()=>crypto.randomUUID();
+const $=id=>document.getElementById(id), euro=n=>new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'}).format(Number(n)||0), today=()=>{let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}, uid=()=>globalThis.crypto?.randomUUID?crypto.randomUUID():'id-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);
 const PEOPLE=['Lucia','Mamma','Enzo','Papà'];
 let db;
 try{db=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){db=null}
@@ -14,10 +14,14 @@ if(!Array.isArray(db.teresa))db.teresa=[];
  if(!r.shareStatus)r.shareStatus=Object.fromEntries(Object.keys(r.shares).map(p=>[p,r.status||'Da pagare']));
 }));
 try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(db));render()}catch(e){alert('Impossibile salvare i dati: lo spazio locale potrebbe essere esaurito. Esporta subito un backup e libera spazio.');throw e}}
+function save(){
+ try{localStorage.setItem(KEY,JSON.stringify(db));}
+ catch(e){alert('Impossibile salvare i dati nell’archivio locale. Esporta un backup e verifica lo spazio disponibile.');throw e}
+ try{render()}catch(e){console.error('Dati salvati, ma aggiornamento della schermata non riuscito:',e);const box=document.createElement('div');box.className='notice';box.textContent='I dati sono stati salvati. Ricarica la pagina per aggiornare la visualizzazione.';document.querySelector('main')?.prepend(box)}
+}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function go(id){if(id==='calendar')renderCalendar();document.querySelector('header').classList.toggle('compact',id!=='home');document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));let active=['debtsPage','history','settings','future','more','teresa'].includes(id)?'more':id;document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===active));}
-function openForm(title,html,fn){$('dlgTitle').removeAttribute('autofocus');$('dlgTitle').removeAttribute('tabindex');$('form').querySelector('.dlg-actions').style.display='flex';$('dlgTitle').textContent=title;$('body').innerHTML=html;$('dlg').scrollTop=0;$('body').scrollTop=0;$('dlg').showModal();requestAnimationFrame(()=>{$('dlg').scrollTop=0;$('body').scrollTop=0});$('form').onsubmit=e=>{e.preventDefault();let d=Object.fromEntries(new FormData(e.target).entries());if(fn(d)===false)return;$('dlg').close();save()}}
+function openForm(title,html,fn){$('dlgTitle').removeAttribute('autofocus');$('dlgTitle').removeAttribute('tabindex');$('form').querySelector('.dlg-actions').style.display='flex';$('dlgTitle').textContent=title;$('body').innerHTML=html;$('dlg').scrollTop=0;$('body').scrollTop=0;$('form').noValidate=true;$('dlg').showModal();requestAnimationFrame(()=>{$('dlg').scrollTop=0;$('body').scrollTop=0});$('form').onsubmit=e=>{e.preventDefault();const form=e.currentTarget;for(const field of form.querySelectorAll('[required]')){if(!String(field.value||'').trim()){field.focus();alert('Compila tutti i campi obbligatori.');return}}try{let d=Object.fromEntries(new FormData(form).entries());if(fn(d)===false)return;$('dlg').close();save()}catch(err){console.error('Errore durante il salvataggio del modulo:',err);alert('Non è stato possibile completare il salvataggio. I dati inseriti sono ancora nel modulo: riprova.')}}}
 function opts(arr,selected){return arr.map(x=>`<option ${x===selected?'selected':''}>${esc(x)}</option>`).join('')}
 const dateLocal=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const personSelect=(val='Lucia',allowUnknown=true)=>`<select name="person">${opts(PEOPLE.concat(allowUnknown?['Da definire','Condivisa']:[]),val)}</select>`;
@@ -141,13 +145,14 @@ function settleTeresaMonth(person){
  save();
 }
 function newTeresaEntry(){
- openForm('Nuovo movimento · Teresa',`<label>Descrizione acquisto</label><input name="description" required placeholder="Es. Sigarette Lucia, acqua, prodotti vari"><label>Categoria</label><select name="category">${opts(['Sigarette','Acqua','Alimentari','Prodotti casa','Altro'],'Sigarette')}</select><div class="formgrid"><div><label>Data acquisto</label><input name="date" type="date" value="${today()}" required></div><div><label>Importo totale (€)</label><input id="teresaTotal" name="total" type="number" min="0.01" step="0.01" required></div></div><label>Ripartizione</label><select id="teresaSplit" name="split"><option value="equal">Dividi a metà</option><option value="custom">Quote personalizzate</option></select><label>Quota Lucia (€)</label><input id="teresaLucia" name="lucia" type="number" min="0" step="0.01" value="0"><p id="teresaSplitHint" class="muted">La quota di Mamma verrà calcolata automaticamente come differenza.</p><label>Note (facoltative)</label><input name="notes" placeholder="Dettagli aggiuntivi">`,d=>{
+ openForm('Nuovo movimento · Teresa',`<label>Descrizione acquisto</label><input name="description" required placeholder="Es. Sigarette Lucia, acqua, prodotti vari"><label>Categoria</label><select name="category">${opts(['Sigarette','Acqua','Alimentari','Prodotti casa','Altro'],'Sigarette')}</select><div class="formgrid"><div><label>Data acquisto</label><input name="date" type="date" value="${today()}" required></div><div><label>Importo totale (€)</label><input id="teresaTotal" name="total" type="number" min="0.01" step="0.01" required></div></div><label>Ripartizione</label><select id="teresaSplit" name="split"><option value="equal">Dividi a metà</option><option value="custom">Quote personalizzate</option></select><label>Quota Lucia (€)</label><input id="teresaLucia" name="lucia" type="number" min="0" step="0.01" value="0" readonly><p id="teresaSplitHint" class="muted">La quota di Mamma verrà calcolata automaticamente come differenza.</p><label>Note (facoltative)</label><input name="notes" placeholder="Dettagli aggiuntivi">`,d=>{
   const total=Math.round(Number(d.total)*100),lucia=d.split==='equal'?Math.round(total/2):Math.round(Number(d.lucia)*100),mamma=total-lucia;
-  if(!Number.isFinite(total)||total<=0||lucia<0||mamma<0){alert('Controlla l’importo e la quota di Lucia.');return false}
-  db.teresa.push({id:uid(),date:d.date,description:d.description,category:d.category,total:total/100,lucia:lucia/100,mamma:mamma/100,paidLucia:false,paidMamma:false,paidDateLucia:'',paidDateMamma:'',notes:d.notes||''});
+  if(!d.description?.trim()||!d.date||!Number.isFinite(total)||total<=0||!Number.isFinite(lucia)||lucia<0||mamma<0){alert('Controlla descrizione, data, importo e quota di Lucia. La quota di Lucia non può superare il totale.');return false}
+  db.teresa.push({id:uid(),date:d.date,description:d.description.trim(),category:d.category||'Altro',total:total/100,lucia:lucia/100,mamma:mamma/100,paidLucia:false,paidMamma:false,paidDateLucia:'',paidDateMamma:'',notes:d.notes||''});
+  return true;
  });
  const total=$('teresaTotal'),split=$('teresaSplit'),lucia=$('teresaLucia'),hint=$('teresaSplitHint');
- const sync=()=>{let cents=Math.max(0,Math.round((Number(total.value)||0)*100));if(split.value==='equal'){lucia.value=(Math.round(cents/2)/100).toFixed(2);lucia.disabled=true;hint.textContent=`Lucia ${euro(Math.round(cents/2)/100)} · Mamma ${euro((cents-Math.round(cents/2))/100)}.`}else{lucia.disabled=false;let l=Math.round((Number(lucia.value)||0)*100),rest=cents-l;hint.textContent=rest>=0?`Mamma: ${euro(rest/100)} (completa automaticamente il totale).`:'La quota di Lucia supera il totale: correggi l’importo.'}};
+ const sync=()=>{let cents=Math.max(0,Math.round((Number(total.value)||0)*100));if(split.value==='equal'){let l=Math.round(cents/2);lucia.value=(l/100).toFixed(2);lucia.readOnly=true;hint.textContent=`Lucia ${euro(l/100)} · Mamma ${euro((cents-l)/100)}.`}else{lucia.readOnly=false;let l=Math.round((Number(lucia.value)||0)*100),rest=cents-l;hint.textContent=rest>=0?`Mamma: ${euro(rest/100)} (completa automaticamente il totale).`:'La quota di Lucia supera il totale: correggi l’importo.'}};
  total.addEventListener('input',sync);split.addEventListener('change',sync);lucia.addEventListener('input',sync);sync();
 }
 function editTeresa(id){
@@ -420,7 +425,26 @@ function renderCalendar(){
 }
 function selectCalendarDay(day){selectedCalendarDay=day;renderCalendar()}
 function renderHistory(){let y=+$('yearFilter').value,all=[];for(let m=1;m<=12;m++){let key=y+'-'+String(m).padStart(2,'0'),it=allItems(key),open=it.filter(x=>x.status==='Da pagare'),paid=it.filter(x=>x.status==='Pagata');all.push({key,open:open.reduce((s,x)=>s+x.amount,0),paid:paid.reduce((s,x)=>s+x.amount,0)})}$('historyContent').innerHTML=all.map(x=>`<div class="card row"><div><b>${new Date(x.key+'-01T12:00:00').toLocaleDateString('it-IT',{month:'long'})}</b><div class="meta">Da pagare ${euro(x.open)} · Pagato ${euro(x.paid)}</div></div><div class="amount">${euro(x.open+x.paid)}</div></div>`).join('')}
-function backup(){let blob=new Blob([JSON.stringify({app:'Il Mio Salvadanaio',version:1,exportedAt:new Date().toISOString(),data:db},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='backup-il-mio-salvadanaio-'+today()+'.json';a.click();URL.revokeObjectURL(a.href)}
-function restore(){let f=$('restoreFile').files[0];if(!f)return alert('Seleziona un backup JSON.');let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result),d=x.data||x;if(!d.orders||!d.rates||!d.debts||!d.expenses||!d.future)throw Error();if(!confirm('Il ripristino sostituirà i dati presenti. Continuare?'))return;db=d;save();alert('Backup ripristinato.')}catch(e){alert('Backup non valido o incompatibile.')}};r.readAsText(f)}
+function backup(){
+ try{const payload={app:'Il Mio Salvadanaio',version:2,exportedAt:new Date().toISOString(),data:db};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='backup-il-mio-salvadanaio-'+today()+'.json';a.style.display='none';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);}
+ catch(e){console.error('Esportazione backup non riuscita:',e);alert('Non è stato possibile preparare il backup. Riprova.');}
+}
+function restore(){
+ const f=$('restoreFile').files[0];if(!f)return alert('Seleziona un backup JSON.');
+ const reader=new FileReader();
+ reader.onerror=()=>alert('Non è stato possibile leggere il file selezionato.');
+ reader.onload=()=>{
+  let parsed;try{parsed=JSON.parse(reader.result)}catch(e){alert('Il file selezionato non contiene un JSON valido.');return}
+  const source=parsed&&typeof parsed==='object'?(parsed.data&&typeof parsed.data==='object'?parsed.data:parsed):null;
+  if(!source||!['orders','rates','debts','expenses','future'].some(k=>Array.isArray(source[k]))||['orders','rates','debts','expenses','future'].some(k=>source[k]!==undefined&&!Array.isArray(source[k]))){alert('Backup non valido o incompatibile: struttura dei dati non riconosciuta.');return}
+  if(!confirm('Il ripristino sostituirà i dati presenti. Continuare?'))return;
+  const restored={orders:[],rates:[],debts:[],expenses:[],future:[],teresa:[],...source};
+  if(!Array.isArray(restored.teresa))restored.teresa=[];
+  try{localStorage.setItem(KEY,JSON.stringify(restored));db=restored;}
+  catch(e){alert('Backup letto correttamente, ma non è stato possibile salvarlo nell’archivio locale. Verifica lo spazio disponibile.');return}
+  try{render();alert('Backup ripristinato correttamente.')}catch(e){console.error('Backup ripristinato, aggiornamento schermata non riuscito:',e);alert('Backup ripristinato e salvato. Ricarica la pagina per visualizzare i dati.');}
+ };
+ reader.readAsText(f);
+}
 monthSetup();$('month').addEventListener('change',()=>{selectedCalendarDay='';render();renderCalendar()});$('ordersAccount').addEventListener('change',render);$('teresaMonth').addEventListener('change',renderTeresa);$('rfPerson').addEventListener('change',render);$('rfStatus').addEventListener('change',render);$('calPerson').addEventListener('change',renderCalendar);$('calType').addEventListener('change',renderCalendar);$('yearFilter').addEventListener('change',renderHistory);render();renderCalendar();
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));

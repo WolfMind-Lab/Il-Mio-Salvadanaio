@@ -1,3 +1,13 @@
+IL MIO SALVADANAIO — VERSIONE 21
+
+CORREZIONI DI QUESTA REVISIONE
+1. Corretto il falso avviso di spazio esaurito: ora l’errore di archiviazione viene distinto dagli eventuali errori di aggiornamento della schermata.
+2. Migliorata l’esportazione JSON, mantenendo il file disponibile durante il download su iPhone.
+3. Corretto il ripristino: la validazione del file è separata dalla fase di salvataggio e dalla fase di aggiornamento dell’interfaccia. I backup precedenti restano importabili; il campo Teresa, se assente, viene inizializzato vuoto.
+4. Corretto il modulo «Nuovo movimento · Teresa»: validazione esplicita, ID compatibile anche in contesti senza crypto.randomUUID e conferma esplicita del salvataggio.
+5. La quota Lucia nel modulo Teresa è ora di sola lettura quando si divide a metà e modificabile con quote personalizzate; la quota Mamma completa automaticamente il totale al centesimo.
+6. La chiave dell’archivio locale è rimasta invariata per conservare i dati già presenti sul dispositivo.
+
 IL MIO SALVADANAIO — AGGIORNAMENTO INTERFACCIA E RIPARTIZIONE SOGET
 
 CONTENUTO
