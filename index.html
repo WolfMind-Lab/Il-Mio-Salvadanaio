@@ -42,7 +42,7 @@ dialog #body{min-width:0;width:100%;min-height:0;overflow-y:auto;overflow-x:hidd
 .dlg-actions>*{flex:1;min-width:0}
 dialog h2{margin:0 0 10px;font-size:21px}
 dialog input,dialog select,dialog textarea{font-size:16px;min-width:0;max-width:100%}
-dialog input[type="date"]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+input[type="date"],dialog input[type="date"]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;font-size:16px!important;line-height:1.25;touch-action:manipulation}
 dialog .formgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 dialog .formgrid>div{min-width:0;max-width:100%}
 @media(max-width:420px){dialog .formgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -65,7 +65,8 @@ dialog .formgrid>div{min-width:0;max-width:100%}
 .detail-summary b{font-size:18px}
 .detail-meta{display:grid;gap:7px}
 .detail-section-title{font-size:18px;margin:20px 0 10px}
-.detail-installment{border:1px solid var(--line);border-radius:14px;padding:13px;margin:9px 0}.detail-payment-control{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}.detail-payment-control label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:6px}.detail-payment-control input[type=date]{display:block;width:100%;min-height:44px;padding:9px 11px;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--text);font:inherit;font-size:15px}.detail-payment-control .meta{margin:6px 0 0}
+.detail-installment{border:1px solid var(--line);border-radius:14px;padding:13px;margin:9px 0}
+#ratesList>.card{min-width:0;overflow:hidden}#ratesList>.card>.row{align-items:flex-start}#ratesList>.card>.row>div:first-child{min-width:0;flex:1}#ratesList>.card>.row>.amount{flex:0 0 auto;margin-left:6px}#ratesList .item .row{align-items:center}#ratesList .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#ratesList .actions button{min-width:0;width:100%;white-space:normal;line-height:1.2;padding:10px 8px}.detail-payment-control{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}.detail-payment-control label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:6px}.detail-payment-control input[type=date]{display:block;width:100%;min-width:0;max-width:100%;min-height:44px;padding:9px 11px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:16px;line-height:1.25;touch-action:manipulation}.detail-payment-control .meta{margin:6px 0 0}
 .detail-installment>.amount{text-align:right;font-size:20px;margin:8px 0}
 .detail-share{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:8px;margin-top:8px;font-size:13px}
 .detail-footer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:16px 0 4px}

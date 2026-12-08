@@ -129,3 +129,11 @@ AGGIORNAMENTO v13 - HOME PIU' ORDINATA
 - Il dettaglio completo delle singole cartelle e di tutte le rate resta nella sezione dedicata SOGET e Comune.
 - Il contatore della Home è chiamato 'Quote aperte' perché conta gli importi individuali ancora da pagare, non soltanto il numero di rate fisiche.
 - La quota Papà nella panoramica è etichettata senza attribuirla esclusivamente a SOGET/Comune.
+
+AGGIORNAMENTO v14 — CORREZIONI ORDINI / RATE E ZOOM
+- Le quote individuali della stessa rata vengono raggruppate anche per gli ordini creati con versioni precedenti, se condividono ordine, numero rata e scadenza.
+- Nello scadenzario, "Intestatario" indica il titolare dell'account; la persona visualizzata nella riga sottostante è chi paga la quota. Sono dati distinti e possono essere diversi.
+- I totali nelle schede Account sono esplicitamente indicati come valore complessivo degli ordini registrati.
+- Il campo Data prevista di pagamento usa caratteri da 16 px, per evitare l'auto-zoom automatico di Safari iOS quando viene selezionato.
+- I pulsanti delle rate si dispongono in due colonne sui display stretti, evitando sovrapposizioni e tagli.
+- Nessun dato locale viene cancellato o trasferito: la chiave di salvataggio resta invariata.

@@ -1,7 +1,10 @@
-# Il-Mio-Salvadanaio
+# Il Mio Salvadanaio — v14
 
-AGGIORNAMENTO v13 - HOME PIU' ORDINATA
-- La Home mostra un riepilogo compatto e aggregato dei residui SOGET/Comune, con quota Lucia, quota Papà, numero di rate con quote aperte e priorità alte/urgenti.
-- Il dettaglio completo delle singole cartelle e di tutte le rate resta nella sezione dedicata SOGET e Comune.
-- Il contatore della Home è chiamato 'Quote aperte' perché conta gli importi individuali ancora da pagare, non soltanto il numero di rate fisiche.
-- La quota Papà nella panoramica è etichettata senza attribuirla esclusivamente a SOGET/Comune.
+Correzioni mirate all'interfaccia Ordini / Rate:
+- Le quote della stessa rata Scalapay vengono raggruppate anche per i vecchi dati senza `groupId`, usando ordine, numero rata e scadenza come chiave sicura.
+- La sezione Rate chiarisce che l'account è l'intestatario, distinto dalla persona che paga la quota.
+- I riepiloghi per account indicano esplicitamente che l'importo è il valore complessivo degli ordini registrati.
+- Corretto il font del selettore data di pagamento a 16px per evitare l'auto-zoom di Safari iOS quando si tocca il campo.
+- Migliorata la disposizione delle azioni delle rate su schermi stretti e con zoom attivo.
+
+I dati locali e la chiave di archiviazione restano invariati. Esportare comunque un backup prima di aggiornare.
