@@ -80,14 +80,17 @@ dialog .formgrid>div{min-width:0;max-width:100%}
  .green-text{color:#23866b!important}.progress-wrap{margin-top:9px}.progress-label{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--muted);font-size:11px}.progress-label b{font-size:12px;color:var(--ink)}.progress-track{height:8px;background:rgba(95,88,210,.14);border-radius:20px;overflow:hidden;margin-top:5px}.progress-track span{display:block;height:100%;background:var(--green);border-radius:20px;transition:width .2s ease} 
 .metric-button{display:block;width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);padding:14px}.metric-button .meta{display:block;margin-top:5px}.metric-button:active{transform:scale(.99)}#teresaList .item{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding:10px 0;margin-top:8px}#teresaList .actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}#teresaList .actions button{flex:1;min-width:105px}</style></head>
 <body>
-<header><div class="top"><div><div class="brand">GESTIONE FINANZIARIA PERSONALE</div><div class="title">Il Mio Salvadanaio</div></div><div style="font-size:27px">◇</div></div><div class="monthline" id="headerMonth"></div><div class="hero"><small>La tua quota da pagare nel mese</small><strong id="heroMine">€ 0,00</strong><div class="hint" id="heroHint">Riepilogo personale · Lucia</div></div></header>
+<header><div class="top"><div><div class="brand">GESTIONE FINANZIARIA PERSONALE</div><div class="title">Il Mio Salvadanaio</div></div><div style="font-size:27px">◇</div></div><div class="monthline" id="headerMonth"></div><div class="hero"><small>Totale quota Lucia da pagare nel mese</small><strong id="heroMine">€ 0,00</strong><div class="hint" id="heroHint">Riepilogo personale · Lucia</div></div></header>
 <main>
 <section id="home" class="page active">
  <div class="head"><h2>Panoramica</h2><select id="month" style="width:auto;margin:0;min-width:145px"></select></div>
  <div class="grid four">
-  <div class="card metric"><small>Quota Lucia</small><b id="mLucia">€ 0,00</b></div><div class="card metric"><small>Quota mamma</small><b id="mMamma">€ 0,00</b></div><div class="card metric"><small>Quota Enzo</small><b id="mEnzo">€ 0,00</b></div><div class="card metric"><small>Quota papà</small><b id="mPapa">€ 0,00</b></div>
+  <div class="card metric"><small>Quota personale Lucia</small><b id="mLucia">€ 0,00</b><div class="meta">Ordini, rate e spese personali</div></div>
+  <button class="card metric metric-button" type="button" onclick="go('debtsPage')"><small>Quota Lucia · SOGET e Comune</small><b id="mLuciaDebt">€ 0,00</b><span class="meta">Apri il dettaglio delle cartelle →</span></button>
+  <div class="card metric"><small>Quota Mamma</small><b id="mMamma">€ 0,00</b></div><div class="card metric"><small>Quota Enzo</small><b id="mEnzo">€ 0,00</b></div><div class="card metric"><small>Quota papà</small><b id="mPapa">€ 0,00</b></div>
  </div>
- <div class="card metric total-card"><small>Totale complessivo da pagare</small><b id="mTotal">€ 0,00</b></div>
+ <div class="card metric total-card"><small>Totale quota Lucia (personale + SOGET/Comune)</small><b id="mLuciaTotal">€ 0,00</b></div>
+ <div class="card metric total-card"><small>Totale complessivo da pagare · tutti</small><b id="mTotal">€ 0,00</b></div>
  <div class="head"><h2>Movimenti del mese</h2></div>
  <div class="grid">
   <div class="card metric"><small>Quote aperte</small><b id="mOpen">0</b></div>

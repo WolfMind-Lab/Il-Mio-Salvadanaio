@@ -29,7 +29,13 @@ function render(){
  $('headerMonth').textContent=new Date(m+'-01T12:00:00').toLocaleDateString('it-IT',{month:'long',year:'numeric'}).toLocaleUpperCase('it-IT');
  let items=allItems(m),open=items.filter(x=>x.status==='Da pagare'),paid=items.filter(x=>x.status==='Pagata');
  let sums=Object.fromEntries([...PEOPLE,'Papà'].map(p=>[p,open.filter(x=>x.person===p).reduce((s,x)=>s+x.amount,0)]));
- $('heroMine').textContent=euro(sums.Lucia);$('mLucia').textContent=euro(sums.Lucia);$('mMamma').textContent=euro(sums.Mamma);$('mEnzo').textContent=euro(sums.Enzo);$('mPapa').textContent=euro(sums['Papà']);$('mTotal').textContent=euro(open.reduce((s,x)=>s+x.amount,0));$('mOpen').textContent=open.length;$('mPaid').textContent=euro(paid.reduce((s,x)=>s+x.amount,0));$('mExpenses').textContent=euro(items.filter(x=>x.kind==='Spesa').reduce((a,x)=>a+x.amount,0));$('mOverdue').textContent=euro(open.filter(x=>x.date<today()).reduce((a,x)=>a+x.amount,0));$('mUnassigned').textContent=euro(open.filter(x=>![...PEOPLE,'Papà'].includes(x.person)).reduce((a,x)=>a+x.amount,0));
+ // Lucia: separa le normali uscite personali dalle quote SOGET/Comune.
+ const luciaPersonalOpen=open.filter(x=>x.person==='Lucia'&&x.kind!=='Debito').reduce((s,x)=>s+x.amount,0);
+ const luciaDebtOpen=open.filter(x=>x.person==='Lucia'&&x.kind==='Debito').reduce((s,x)=>s+x.amount,0);
+ $('heroMine').textContent=euro(luciaPersonalOpen+luciaDebtOpen);
+ $('heroHint').textContent=`Lucia · personale ${euro(luciaPersonalOpen)} + SOGET/Comune ${euro(luciaDebtOpen)}`;
+ $('mLucia').textContent=euro(luciaPersonalOpen);$('mLuciaDebt').textContent=euro(luciaDebtOpen);$('mLuciaTotal').textContent=euro(luciaPersonalOpen+luciaDebtOpen);
+ $('mMamma').textContent=euro(sums.Mamma);$('mEnzo').textContent=euro(sums.Enzo);$('mPapa').textContent=euro(sums['Papà']);$('mTotal').textContent=euro(open.reduce((s,x)=>s+x.amount,0));$('mOpen').textContent=open.length;$('mPaid').textContent=euro(paid.reduce((s,x)=>s+x.amount,0));$('mExpenses').textContent=euro(items.filter(x=>x.kind==='Spesa').reduce((a,x)=>a+x.amount,0));$('mOverdue').textContent=euro(open.filter(x=>x.date<today()).reduce((a,x)=>a+x.amount,0));$('mUnassigned').textContent=euro(open.filter(x=>![...PEOPLE,'Papà'].includes(x.person)).reduce((a,x)=>a+x.amount,0));
  let next=items.filter(x=>x.status==='Da pagare').sort((a,b)=>a.date.localeCompare(b.date)||String(a.name||'').localeCompare(String(b.name||''),'it')).slice(0,8);
  $('next').innerHTML=next.length?next.map(itemHTML).join(''):'<div class="empty">Nessuna rata o uscita da pagare nel mese selezionato.</div>';
  const homeDebtRows=db.debts.flatMap(d=>(d.installments||[]).map(r=>({d,r})));
