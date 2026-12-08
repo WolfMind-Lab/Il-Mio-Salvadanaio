@@ -137,3 +137,6 @@ AGGIORNAMENTO v14 — CORREZIONI ORDINI / RATE E ZOOM
 - Il campo Data prevista di pagamento usa caratteri da 16 px, per evitare l'auto-zoom automatico di Safari iOS quando viene selezionato.
 - I pulsanti delle rate si dispongono in due colonne sui display stretti, evitando sovrapposizioni e tagli.
 - Nessun dato locale viene cancellato o trasferito: la chiave di salvataggio resta invariata.
+
+AGGIORNAMENTO v15 — CALENDARIO NON PIÙ APERTO AUTOMATICAMENTE
+Nel dettaglio ordine, il dialogo portava automaticamente il focus sul primo campo data e iOS apriva il calendario. Ora il focus iniziale viene assegnato al titolo del dettaglio. Il calendario si apre soltanto quando tocchi manualmente "Data prevista di pagamento". Gli altri moduli mantengono il proprio comportamento.
