@@ -61,3 +61,12 @@ AGGIORNAMENTO ORDINI SCALAPAY (7 DICEMBRE 2026)
 
 AGGIORNAMENTO v7 - COMMISSIONI PER RITARDO
 Nel dettaglio di un ordine, sotto ogni rata trovi il pulsante «Aggiungi commissione ritardo» / «Modifica commissione». Inserisci la commissione complessiva applicata a quella rata: viene ripartita automaticamente tra le quote individuali, aggiunta al totale della rata e conteggiata nel residuo. Inserisci 0,00 per rimuoverla. La commissione per ritardo è distinta dalle commissioni di servizio iniziali dell'ordine.
+
+
+AGGIORNAMENTO v8 - FILTRO ACCOUNT E DATA PREVISTA DI PAGAMENTO
+- Nella sezione Ordini puoi visualizzare tutti gli ordini oppure filtrare per account intestatario (Mio, Mamma, Enzo). Sopra l'elenco trovi un riepilogo del numero e del valore degli ordini per ciascun account.
+- Ogni rata ora distingue la scadenza ufficiale dalla data prevista di pagamento.
+- Nel piano rate generato puoi scegliere quanti giorni prima pagare (preimpostato a 8 giorni, modificabile). Esempio: scadenza 6 gennaio, anticipo 8 giorni = pagamento previsto 29 dicembre.
+- La data prevista viene usata per calendario, scadenze imminenti, storico e riepiloghi mensili, così la spesa viene conteggiata nel mese in cui prevedi di pagarla.
+- Puoi modificare la data prevista di ogni rata individualmente nella sezione Rate o nel dettaglio dell'ordine.
+I dati già presenti vengono mantenuti: per le rate precedenti senza data prevista viene usata la scadenza come data di pagamento prevista.
