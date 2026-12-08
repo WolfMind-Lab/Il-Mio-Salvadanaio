@@ -105,3 +105,11 @@ AGGIORNAMENTO RIPARTIZIONE AUTOMATICA TRA PERSONE
 
 - Aggiunta anche la persona Papà tra i soggetti selezionabili per le quote delle rate Scalapay.
 - Gli arrotondamenti sono distribuiti con il metodo dei maggiori resti, per ripartire i centesimi nel modo più equo.
+
+
+AGGIORNAMENTO SOGET / COMUNE — RIPARTIZIONE AUTOMATICA
+- La ripartizione automatica è applicata ai piani SOGET e Comune.
+- Inserisci manualmente le quote Lucia e Papà delle prime rate effettivamente pagate.
+- Segna come pagate entrambe le quote della rata: il sistema somma gli importi pagati da ciascuno nelle rate complete e calcola le percentuali effettive.
+- Le percentuali vengono applicate alle rate successive non ancora pagate, indipendentemente dal diverso importo delle rate.
+- Le rate parzialmente pagate e quelle già pagate non vengono sovrascritte.

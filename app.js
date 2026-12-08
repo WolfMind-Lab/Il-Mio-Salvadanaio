@@ -208,14 +208,53 @@ function newDebt(){
    db.debts.push({id:uid(),category:d.category,name:d.name,total:c/100,installments:ins});
  });
 }
-function toggleDebt(did,rid,person){let d=db.debts.find(x=>x.id===did),r=d.installments.find(x=>x.id===rid);if(!r.shareStatus)r.shareStatus={Lucia:r.status||'Da pagare','Papà':r.status||'Da pagare'};r.shareStatus[person]=r.shareStatus[person]==='Pagata'?'Da pagare':'Pagata';r.status=Object.entries(r.shares||{}).filter(([p,v])=>+v>0).every(([p,v])=>r.shareStatus[p]==='Pagata')?'Pagata':'Da pagare';r.paidDate=r.status==='Pagata'?today():'';save()}
+
+function debtShareStatus(r,person){return r.shareStatus?.[person]||(r.status||'Da pagare')}
+function autoSplitDebtFutureInstallments(debtId){
+ const d=db.debts.find(x=>x.id===debtId);if(!d)return;
+ const basis=d.installments.filter(r=>{
+   const shares=r.shares||{};
+   const active=['Lucia','Papà'].filter(p=>Math.round(Number(shares[p]||0)*100)>0);
+   return active.length>0&&active.every(p=>debtShareStatus(r,p)==='Pagata');
+ });
+ if(!basis.length)return;
+ const totals={Lucia:0,'Papà':0};
+ basis.forEach(r=>['Lucia','Papà'].forEach(p=>totals[p]+=Math.max(0,Math.round(Number(r.shares?.[p]||0)*100))));
+ const denominator=totals.Lucia+totals['Papà'];if(denominator<=0)return;
+ d.splitAuto={weights:{Lucia:totals.Lucia/denominator,'Papà':totals['Papà']/denominator},basisInstallments:basis.map(r=>r.id)};
+ const allocate=cents=>{
+   const parts=['Lucia','Papà'].map(person=>{const exact=cents*totals[person]/denominator;return {person,cents:Math.floor(exact),remainder:exact-Math.floor(exact)}});
+   let left=cents-parts.reduce((sum,x)=>sum+x.cents,0);
+   parts.slice().sort((a,b)=>b.remainder-a.remainder||a.person.localeCompare(b.person)).slice(0,left).forEach(x=>parts.find(y=>y.person===x.person).cents++);
+   return Object.fromEntries(parts.map(x=>[x.person,x.cents]));
+ };
+ d.installments.forEach(r=>{
+   if(basis.includes(r))return;
+   if(['Lucia','Papà'].some(p=>debtShareStatus(r,p)==='Pagata'))return;
+   const cents=Math.max(0,Math.round(Number(r.amount||0)*100));if(!cents)return;
+   const split=allocate(cents);
+   r.shares={Lucia:split.Lucia/100,'Papà':split['Papà']/100};
+   r.person='Condivisa';r.shareStatus={Lucia:'Da pagare','Papà':'Da pagare'};r.status='Da pagare';
+ });
+}
+function toggleDebt(did,rid,person){
+ let d=db.debts.find(x=>x.id===did);autoSplitDebtFutureInstallments(did);let r=d.installments.find(x=>x.id===rid);
+ if(!r.shareStatus)r.shareStatus={Lucia:r.status||'Da pagare','Papà':r.status||'Da pagare'};
+ r.shareStatus[person]=r.shareStatus[person]==='Pagata'?'Da pagare':'Pagata';
+ r.status=Object.entries(r.shares||{}).filter(([p,v])=>+v>0).every(([p,v])=>debtShareStatus(r,p)==='Pagata')?'Pagata':'Da pagare';
+ r.paidDate=r.status==='Pagata'?today():'';
+ autoSplitDebtFutureInstallments(did);save();
+}
+
 function editDebt(id){let d=db.debts.find(x=>x.id===id);openForm('Modifica piano debito',`<label>Ente</label><select name="category">${opts(['SOGET','Comune'],d.category)}</select><label>Descrizione</label><input name="name" value="${esc(d.name)}" required><label>Importo complessivo (calcolato dalle rate)</label><input value="${d.total}" disabled>`,x=>{d.category=x.category;d.name=x.name;d.total=d.installments.reduce((a,r)=>a+Math.round(+r.amount*100),0)/100})}
 function editDebtInstallment(did,rid){
  let d=db.debts.find(x=>x.id===did),r=d.installments.find(x=>x.id===rid);
- if(!r.shares)r.shares={Lucia:r.person==='Lucia'?+r.amount:0,'Papà':r.person==='Papà'?+r.amount:0};
+ if(!r.shares||(!Object.prototype.hasOwnProperty.call(r.shares,'Lucia')&&!Object.prototype.hasOwnProperty.call(r.shares,'Papà')))r.shares={Lucia:r.person==='Lucia'?+r.amount:0,'Papà':r.person==='Papà'?+r.amount:0};
+ if(!Number.isFinite(Number(r.shares.Lucia)))r.shares.Lucia=0;
+ if(!Number.isFinite(Number(r.shares['Papà'])))r.shares['Papà']=0;
  if(!r.shareStatus)r.shareStatus={Lucia:r.status||'Da pagare','Papà':r.status||'Da pagare'};
- openForm('Modifica quota SOGET / Comune',`<label>Importo totale rata (€)</label><input name="total" type="number" min=".01" step=".01" value="${r.amount}" required><div class="notice">Le due quote devono coincidere esattamente con il totale della rata.</div><label>Quota Lucia (€)</label><input name="lucia" type="number" min="0" step=".01" value="${r.shares.Lucia||0}" required><label>Quota Papà (€)</label><input name="papa" type="number" min="0" step=".01" value="${r.shares['Papà']||0}" required><label>Scadenza</label><input name="due" type="date" value="${r.due}" required><label>Stato quota Lucia</label><select name="statusLucia">${opts(['Da pagare','Pagata'],r.shareStatus.Lucia)}</select><label>Stato quota Papà</label><select name="statusPapa">${opts(['Da pagare','Pagata'],r.shareStatus['Papà'])}</select>`,
- x=>{let l=Math.round(+x.lucia*100),p=Math.round(+x.papa*100),tot=Math.round(+x.total*100);if(l<0||p<0||tot<=0||l+p!==tot){alert('Le quote di Lucia e Papà devono sommare esattamente '+euro(r.amount)+'.');return false}r.amount=tot/100;r.shares={Lucia:l/100,'Papà':p/100};r.person='Condivisa';r.due=x.due;r.shareStatus={Lucia:x.statusLucia,'Papà':x.statusPapa};r.status=(x.statusLucia==='Pagata'&&x.statusPapa==='Pagata')?'Pagata':'Da pagare';r.paidDate=r.status==='Pagata'?(r.paidDate||today()):'';});
+ openForm('Modifica quota SOGET / Comune',`<label>Importo totale rata (€)</label><input name="total" type="number" min=".01" step=".01" value="${r.amount}" required><div class="notice">Inserisci manualmente le quote delle prime rate e segna come pagate entrambe le quote. Il sistema ricava la proporzione effettiva Lucia / Papà dalle rate completamente pagate e la applica alle successive, anche se hanno importi diversi. Le rate parzialmente pagate non vengono modificate.</div><label>Quota Lucia (€)</label><input name="lucia" type="number" min="0" step=".01" value="${r.shares.Lucia||0}" required><label>Quota Papà (€)</label><input name="papa" type="number" min="0" step=".01" value="${r.shares['Papà']||0}" required><label>Scadenza</label><input name="due" type="date" value="${r.due}" required><label>Stato quota Lucia</label><select name="statusLucia">${opts(['Da pagare','Pagata'],r.shareStatus.Lucia)}</select><label>Stato quota Papà</label><select name="statusPapa">${opts(['Da pagare','Pagata'],r.shareStatus['Papà'])}</select>`,
+ x=>{let l=Math.round(+x.lucia*100),p=Math.round(+x.papa*100),tot=Math.round(+x.total*100);if(l<0||p<0||tot<=0||l+p!==tot){alert('Le quote di Lucia e Papà devono sommare esattamente '+euro(r.amount)+'.');return false}r.amount=tot/100;r.shares={Lucia:l/100,'Papà':p/100};r.person='Condivisa';r.due=x.due;r.shareStatus={Lucia:x.statusLucia,'Papà':x.statusPapa};r.status=(x.statusLucia==='Pagata'&&x.statusPapa==='Pagata')?'Pagata':'Da pagare';r.paidDate=r.status==='Pagata'?(r.paidDate||today()):'';autoSplitDebtFutureInstallments(did);});
 }
 function newExpense(){openForm('Nuova spesa',`<label>Descrizione</label><input name="name" required placeholder="Es. Netflix, bolletta, spesa"><label>Categoria</label><select name="category">${opts(['Spesa quotidiana','Abbonamento','Casa','Trasporti','Altro'],'Spesa quotidiana')}</select><div class="formgrid"><div><label>Importo totale</label><input name="total" type="number" step=".01" min="0" required></div><div><label>Quota personale</label><input name="share" type="number" step=".01" min="0" required></div></div><label>Persona</label>${personSelect('Lucia',false)}<label>Scadenza / data</label><input name="due" type="date" value="${today()}" required><label>Stato</label><select name="status">${opts(['Da pagare','Pagata'],'Da pagare')}</select>`,d=>db.expenses.push({...d,id:uid(),total:+d.total,share:+d.share,paidDate:d.status==='Pagata'?today():''}))}
 function editExpense(id){let x=db.expenses.find(x=>x.id===id);openForm('Modifica spesa',`<label>Descrizione</label><input name="name" value="${esc(x.name)}" required><label>Categoria</label><input name="category" value="${esc(x.category)}"><label>Importo totale</label><input name="total" type="number" step=".01" value="${x.total}"><label>Quota personale</label><input name="share" type="number" step=".01" value="${x.share}"><label>Persona</label>${personSelect(x.person,false)}<label>Data</label><input name="due" type="date" value="${x.due}"><label>Stato</label><select name="status">${opts(['Da pagare','Pagata'],x.status)}</select>`,d=>Object.assign(x,{...d,total:+d.total,share:+d.share,paidDate:d.status==='Pagata'?(x.paidDate||today()):''}))}
