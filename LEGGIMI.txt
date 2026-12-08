@@ -113,3 +113,12 @@ AGGIORNAMENTO SOGET / COMUNE — RIPARTIZIONE AUTOMATICA
 - Segna come pagate entrambe le quote della rata: il sistema somma gli importi pagati da ciascuno nelle rate complete e calcola le percentuali effettive.
 - Le percentuali vengono applicate alle rate successive non ancora pagate, indipendentemente dal diverso importo delle rate.
 - Le rate parzialmente pagate e quelle già pagate non vengono sovrascritte.
+
+
+AGGIORNAMENTO v12 — RIEPILOGO AGGREGATO SOGET / COMUNE E PRIORITÀ
+- La sezione SOGET e Comune mostra il riepilogo del mese selezionato, usando lo stesso mese della Home.
+- Le quote di Lucia e Papà vengono sommate tra tutti i provvedimenti, senza separare il totale per numero di cartella e senza duplicare gli importi.
+- Mostra anche il residuo complessivo di tutte le cartelle, distinto tra Lucia e Papà.
+- Ogni provvedimento può avere priorità Normale, Media, Alta o Urgente; i piani con priorità più alta vengono mostrati prima.
+- La Home mostra le scadenze non pagate del solo mese selezionato, in ordine cronologico, invece di mescolare scadenze di mesi diversi.
+- Le date visualizzate restano nel formato GG/MM/AAAA. I dati esistenti sono mantenuti; la priorità predefinita per i piani già presenti è Normale.
