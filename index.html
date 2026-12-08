@@ -83,19 +83,19 @@ dialog .formgrid>div{min-width:0;max-width:100%}
 <section id="home" class="page active">
  <div class="head"><h2>Panoramica</h2><select id="month" style="width:auto;margin:0;min-width:145px"></select></div>
  <div class="grid four">
-  <div class="card metric"><small>Quota Lucia</small><b id="mLucia">€ 0,00</b></div><div class="card metric"><small>Quota mamma</small><b id="mMamma">€ 0,00</b></div><div class="card metric"><small>Quota Enzo</small><b id="mEnzo">€ 0,00</b></div><div class="card metric"><small>Quota papà (SOGET / Comune)</small><b id="mPapa">€ 0,00</b></div>
+  <div class="card metric"><small>Quota Lucia</small><b id="mLucia">€ 0,00</b></div><div class="card metric"><small>Quota mamma</small><b id="mMamma">€ 0,00</b></div><div class="card metric"><small>Quota Enzo</small><b id="mEnzo">€ 0,00</b></div><div class="card metric"><small>Quota papà</small><b id="mPapa">€ 0,00</b></div>
  </div>
  <div class="card metric total-card"><small>Totale complessivo da pagare</small><b id="mTotal">€ 0,00</b></div>
  <div class="head"><h2>Movimenti del mese</h2></div>
  <div class="grid">
-  <div class="card metric"><small>Rate aperte</small><b id="mOpen">0</b></div>
+  <div class="card metric"><small>Quote aperte</small><b id="mOpen">0</b></div>
   <div class="card metric"><small>Pagato nel mese</small><b id="mPaid">€ 0,00</b></div>
   <div class="card metric"><small>Spese registrate</small><b id="mExpenses">€ 0,00</b></div>
   <div class="card metric"><small>Scaduto non pagato</small><b id="mOverdue">€ 0,00</b></div>
   <div class="card metric span2"><small>Importi da assegnare</small><b id="mUnassigned">€ 0,00</b></div>
  </div>
  <div class="head"><h2>Scadenze del mese</h2><button class="ghost" onclick="go('rates')">Vedi tutte</button></div><div class="card" id="next"></div>
- <div class="head"><h2>Debiti residui</h2></div><div id="debts"></div>
+ <div class="head"><h2>SOGET e Comune</h2><button class="ghost" onclick="go('debtsPage')">Apri sezione</button></div><div id="debts"></div>
  <div class="notice">Archivio locale: i dati restano su questo iPhone e in questo browser. Esporta periodicamente un backup da Impostazioni. Non cancellare i dati di Safari senza averne una copia.</div>
 </section>
 <section id="orders" class="page"><div class="head"><h2>Ordini Scalapay</h2><button onclick="newOrder()">＋ Ordine</button></div><div class="muted">L'account intestatario e chi paga ogni rata sono due dati distinti.</div><label for="ordersAccount">Visualizza ordini per account</label><select id="ordersAccount"><option value="">Tutti gli account</option><option value="Mio">Mio</option><option value="Mamma">Mamma</option><option value="Enzo">Enzo</option></select><div id="ordersAccountSummary" class="formgrid"></div><p class="muted">Ordini in ordine cronologico per data di acquisto, dal più recente al meno recente.</p><div id="ordersList"></div></section>

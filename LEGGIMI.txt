@@ -122,3 +122,10 @@ AGGIORNAMENTO v12 — RIEPILOGO AGGREGATO SOGET / COMUNE E PRIORITÀ
 - Ogni provvedimento può avere priorità Normale, Media, Alta o Urgente; i piani con priorità più alta vengono mostrati prima.
 - La Home mostra le scadenze non pagate del solo mese selezionato, in ordine cronologico, invece di mescolare scadenze di mesi diversi.
 - Le date visualizzate restano nel formato GG/MM/AAAA. I dati esistenti sono mantenuti; la priorità predefinita per i piani già presenti è Normale.
+
+
+AGGIORNAMENTO v13 - HOME PIU' ORDINATA
+- La Home mostra un riepilogo compatto e aggregato dei residui SOGET/Comune, con quota Lucia, quota Papà, numero di rate con quote aperte e priorità alte/urgenti.
+- Il dettaglio completo delle singole cartelle e di tutte le rate resta nella sezione dedicata SOGET e Comune.
+- Il contatore della Home è chiamato 'Quote aperte' perché conta gli importi individuali ancora da pagare, non soltanto il numero di rate fisiche.
+- La quota Papà nella panoramica è etichettata senza attribuirla esclusivamente a SOGET/Comune.
