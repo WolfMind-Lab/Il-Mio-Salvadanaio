@@ -78,3 +78,11 @@ AGGIORNAMENTO v9 - ORDINE CRONOLOGICO E DATE ITALIANE
 - Piani SOGET/Comune, singole rate, spese e previsioni sono mostrati in ordine di data.
 - Le date visualizzate nell'app sono nel formato italiano GG/MM/AAAA (es. 06/01/2027). Nei campi di inserimento resta il selettore data nativo dell'iPhone, che può presentare la data secondo la lingua e le impostazioni del dispositivo.
 - I dati esistenti non vengono cancellati o convertiti: l'ordinamento usa le date già salvate nel formato interno.
+
+
+AGGIORNAMENTO v10 - DATA PAGAMENTO DAL DETTAGLIO ORDINE
+- In ogni rata del Dettaglio ordine è disponibile un selettore "Data prevista di pagamento".
+- Modificando la data, l'app aggiorna tutte le quote individuali appartenenti alla stessa rata (stesso numero e scadenza), mantenendo invariata la scadenza ufficiale.
+- La data prevista viene usata per il mese di competenza nei riepiloghi, nel calendario e nelle previsioni.
+- La modifica viene salvata subito sul dispositivo e il Dettaglio ordine si aggiorna automaticamente.
+- Per mantenere la rata nella data di scadenza, è sufficiente selezionare la stessa data della scadenza.
