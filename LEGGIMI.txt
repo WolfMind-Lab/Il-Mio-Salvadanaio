@@ -49,3 +49,11 @@ VERIFICHE
 NAVIGAZIONE IPHONE: la barra principale contiene Home, Ordini, Rate, Spese, Calendario e Altro. Da Altro si raggiungono SOGET/Comune, Previsioni, Storico e Impostazioni.
 MESE: il selettore della Panoramica e quello del Calendario sono sincronizzati; cambiando mese in una schermata, l'altra si aggiorna sullo stesso periodo.
 SOGET: ogni rata può essere suddivisa tra Lucia e Papà. Il sistema calcola la quota residua di Papà come differenza iniziale e consente di correggere entrambe le quote per ogni rata. I pagamenti delle due quote sono indipendenti.
+
+
+AGGIORNAMENTO ORDINI SCALAPAY (7 DICEMBRE 2026)
+- Ogni ordine può avere codice/riferimento, modalità Online o Negozio fisico e commissioni di servizio facoltative.
+- Il campo commissioni permette di indicare se il costo è già incluso nell'importo ordine oppure va aggiunto.
+- Toccando un ordine si apre il dettaglio con totale, commissioni, modalità, numero di rate, rate pagate, rate residue e singole quote per persona.
+- Il comando Genera rate calcola le rate sul totale effettivamente dovuto, applicando le commissioni solo se non sono già incluse.
+- I dati degli ordini già presenti restano compatibili: i nuovi campi sono facoltativi per gli ordini precedenti.

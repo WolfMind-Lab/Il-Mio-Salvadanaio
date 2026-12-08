@@ -49,6 +49,27 @@ dialog .formgrid>div{min-width:0;max-width:100%}
 @media(max-height:740px){dialog{max-height:calc(100dvh - 12px - env(safe-area-inset-top) - env(safe-area-inset-bottom));padding:13px}dialog form{max-height:calc(100dvh - 40px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}}.dlg-actions>*{flex:1}
 @media(max-width:420px){.nav button{font-size:9px}.nav button span{font-size:17px}.formgrid{grid-template-columns:minmax(0,1fr)}.grid.four{grid-template-columns:repeat(2,minmax(0,1fr))}.title{font-size:23px}}
 @media(min-width:650px){main{padding:22px}.grid.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+.checkline{display:flex;align-items:center;gap:10px;font-weight:500;margin:10px 0 14px}
+.checkline input{width:20px;height:20px;flex:0 0 20px;margin:0;accent-color:var(--purple)}
+.order-card{padding:0;overflow:hidden}
+.order-open{display:block;width:100%;text-align:left;background:transparent;color:var(--ink);padding:16px;border-radius:0;font-weight:400}
+.order-open .row{margin-bottom:7px}
+.order-detail-link{display:block;color:var(--purple);font-weight:700;font-size:13px;margin-top:12px}
+.order-detail-head{padding:4px 0 16px;border-bottom:1px solid var(--line)}
+.order-detail-total{font-size:34px;font-weight:800;letter-spacing:-1px;margin:6px 0}
+.detail-tags{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.detail-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0}
+.detail-summary>div,.detail-meta>div{background:#f5f5fb;border-radius:12px;padding:12px;min-width:0}
+.detail-summary span,.detail-meta span{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}
+.detail-summary b{font-size:18px}
+.detail-meta{display:grid;gap:7px}
+.detail-section-title{font-size:18px;margin:20px 0 10px}
+.detail-installment{border:1px solid var(--line);border-radius:14px;padding:13px;margin:9px 0}
+.detail-installment>.amount{text-align:right;font-size:20px;margin:8px 0}
+.detail-share{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:8px;margin-top:8px;font-size:13px}
+.detail-footer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:16px 0 4px}
+.detail-footer button{min-width:0}
 </style></head>
 <body>
 <header><div class="top"><div><div class="brand">GESTIONE FINANZIARIA PERSONALE</div><div class="title">Il Mio Salvadanaio</div></div><div style="font-size:27px">◇</div></div><div class="monthline" id="headerMonth"></div><div class="hero"><small>La tua quota da pagare nel mese</small><strong id="heroMine">€ 0,00</strong><div class="hint" id="heroHint">Riepilogo personale · Lucia</div></div></header>
