@@ -78,14 +78,30 @@ dialog .formgrid>div{min-width:0;max-width:100%}
 .order-open .row{min-width:0}
 .order-open .row b{overflow-wrap:anywhere}
  .green-text{color:#23866b!important}.progress-wrap{margin-top:9px}.progress-label{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--muted);font-size:11px}.progress-label b{font-size:12px;color:var(--ink)}.progress-track{height:8px;background:rgba(95,88,210,.14);border-radius:20px;overflow:hidden;margin-top:5px}.progress-track span{display:block;height:100%;background:var(--green);border-radius:20px;transition:width .2s ease} 
-.metric-button{display:block;width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);padding:14px}.metric-button .meta{display:block;margin-top:5px}.metric-button:active{transform:scale(.99)}#teresaList .item{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding:10px 0;margin-top:8px}#teresaList .actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}#teresaList .actions button{flex:1;min-width:105px}</style></head>
+.metric-button{display:block;width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);padding:14px}.metric-button .meta{display:block;margin-top:5px}.metric-button:active{transform:scale(.99)}#teresaList .item{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding:10px 0;margin-top:8px}#teresaList .actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}#teresaList .actions button{flex:1;min-width:105px}
+.teresa-home-card{border-color:#dedafa;background:#fff}
+.teresa-home-total{font-size:27px;font-weight:850;margin:9px 0;color:var(--ink)}
+.teresa-month-card .teresa-people>div,.teresa-overall .grid>div{background:#f6f6fb;border-radius:12px;padding:12px;min-width:0}
+.teresa-month-card .teresa-people small,.teresa-overall small{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}
+.teresa-month-card .teresa-people b{font-size:21px}
+.teresa-total-line{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-top:1px solid var(--line);padding-top:12px;margin-top:12px;font-weight:750}
+.teresa-total-line b,.teresa-total-line strong{font-size:22px;white-space:nowrap}
+.teresa-overall{background:#eeedfc;border-color:#dedafa}
+.teresa-overall> b{display:block;font-size:17px;margin-bottom:12px}
+.teresa-overall .grid strong{font-size:21px}
+.teresa-movement .teresa-split-row{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);padding:11px 0;margin-top:8px}
+.teresa-movement .teresa-split-row>b{font-size:18px;white-space:nowrap}
+.teresa-movement .actions button{flex:1}
+@media(max-width:420px){.teresa-month-card .teresa-people{grid-template-columns:repeat(2,minmax(0,1fr))}.teresa-total-line{font-size:13px}.teresa-total-line b,.teresa-total-line strong{font-size:19px}}
+
+</style></head>
 <body>
 <header><div class="top"><div><div class="brand">GESTIONE FINANZIARIA PERSONALE</div><div class="title">Il Mio Salvadanaio</div></div><div style="font-size:27px">◇</div></div><div class="monthline" id="headerMonth"></div><div class="hero"><small>Totale quota Lucia da pagare nel mese</small><strong id="heroMine">€ 0,00</strong><div class="hint" id="heroHint">Riepilogo personale · Lucia</div></div></header>
 <main>
 <section id="home" class="page active">
  <div class="head"><h2>Panoramica</h2><select id="month" style="width:auto;margin:0;min-width:145px"></select></div>
  <div class="grid four">
-  <div class="card metric"><small>Quota personale Lucia</small><b id="mLucia">€ 0,00</b><div class="meta">Ordini, rate e spese personali</div></div>
+  <div class="card metric"><small>Quota personale Lucia</small><b id="mLucia">€ 0,00</b><div class="meta">Ordini, rate, spese e conto Teresa</div></div>
   <button class="card metric metric-button" type="button" onclick="go('debtsPage')"><small>Quota Lucia · SOGET e Comune</small><b id="mLuciaDebt">€ 0,00</b><span class="meta">Apri il dettaglio delle cartelle →</span></button>
   <div class="card metric"><small>Quota Mamma</small><b id="mMamma">€ 0,00</b></div><div class="card metric"><small>Quota Enzo</small><b id="mEnzo">€ 0,00</b></div><div class="card metric"><small>Quota papà</small><b id="mPapa">€ 0,00</b></div>
  </div>
@@ -100,6 +116,7 @@ dialog .formgrid>div{min-width:0;max-width:100%}
   <div class="card metric span2"><small>Importi da assegnare</small><b id="mUnassigned">€ 0,00</b></div>
  </div>
  <div class="head"><h2>Scadenze del mese</h2><button class="ghost" onclick="go('rates')">Vedi tutte</button></div><div class="card" id="next"></div>
+ <div id="teresaHome"></div>
  <div class="head"><h2>SOGET e Comune</h2><button class="ghost" onclick="go('debtsPage')">Apri sezione</button></div><div id="debts"></div>
  <div class="notice">Archivio locale: i dati restano su questo iPhone e in questo browser. Esporta periodicamente un backup da Impostazioni. Non cancellare i dati di Safari senza averne una copia.</div>
 </section>
@@ -109,7 +126,7 @@ dialog .formgrid>div{min-width:0;max-width:100%}
 <section id="teresa" class="page"><div class="head"><h2>Conto Teresa</h2><button onclick="newTeresaEntry()">＋ Movimento</button></div><div class="formgrid"><div><label for="teresaMonth">Mese di riferimento</label><select id="teresaMonth"></select></div></div><div class="notice">Registra gli acquisti fatti da Teresa e tieni separate le quote di Lucia e Mamma. Ogni quota può essere saldata indipendentemente dall’altra.</div><div id="teresaSummary"></div><div class="head"><h2>Movimenti del mese</h2></div><div id="teresaList"></div></section>
 <section id="expenses" class="page"><div class="head"><h2>Spese e abbonamenti</h2><button onclick="newExpense()">＋ Spesa</button></div><div id="expenseList"></div></section>
 <section id="future" class="page"><div class="head"><h2>Uscite future</h2><button onclick="newFuture()">＋ Previsione</button></div><div class="notice">Le previsioni sono stime e non vengono sommate ai pagamenti effettivi.</div><div id="futureList"></div><div class="head"><h2>Proiezione prossimi 12 mesi</h2></div><div id="forecast12"></div></section>
-<section id="calendar" class="page"><div class="head"><h2>Calendario scadenze</h2></div><div class="calendar-toolbar"><button class="secondary" aria-label="Mese precedente" onclick="shiftMonth(-1)">‹</button><strong id="calendarMonthLabel">Mese</strong><button class="secondary" aria-label="Mese successivo" onclick="shiftMonth(1)">›</button></div><div class="formgrid"><div><label>Persona</label><select id="calPerson"><option value="">Tutti</option><option>Lucia</option><option>Mamma</option><option>Enzo</option><option>Papà</option></select></div><div><label>Tipologia</label><select id="calType"><option value="">Tutte</option><option>Rate</option><option>Debiti</option><option>Spese</option><option>Previsioni</option></select></div></div><div id="calendarGrid"></div><div class="cal-agenda"><h3 id="agendaTitle">Scadenze del mese</h3><div id="calList"></div></div></section>
+<section id="calendar" class="page"><div class="head"><h2>Calendario scadenze</h2></div><div class="calendar-toolbar"><button class="secondary" aria-label="Mese precedente" onclick="shiftMonth(-1)">‹</button><strong id="calendarMonthLabel">Mese</strong><button class="secondary" aria-label="Mese successivo" onclick="shiftMonth(1)">›</button></div><div class="formgrid"><div><label>Persona</label><select id="calPerson"><option value="">Tutti</option><option>Lucia</option><option>Mamma</option><option>Enzo</option><option>Papà</option></select></div><div><label>Tipologia</label><select id="calType"><option value="">Tutte</option><option>Rate</option><option>Debiti</option><option>Spese</option><option>Previsioni</option><option>Conto Teresa</option></select></div></div><div id="calendarGrid"></div><div class="cal-agenda"><h3 id="agendaTitle">Scadenze del mese</h3><div id="calList"></div></div></section>
 <section id="history" class="page"><div class="head"><h2>Storico e statistiche</h2></div><label>Anno</label><select id="yearFilter"></select><div id="historyContent"></div></section>
 <section id="more" class="page">
  <div class="head"><h2>Altre sezioni</h2></div>

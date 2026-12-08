@@ -167,3 +167,14 @@ Nel riepilogo complessivo di tutte le cartelle SOGET e Comune sono ora mostrati:
 - Totale effettivamente pagato: somma dei pagamenti registrati per entrambi.
 - Residuo individuale e totale, sempre distinti dai pagamenti effettuati.
 I calcoli sono effettuati in centesimi. Non vengono modificati i dati esistenti.
+
+
+AGGIORNAMENTO v23 — CONTO TERESA, SCADENZE E HOME
+- Ogni movimento Teresa ha una data entro cui saldare, distinta dalla data di acquisto.
+- La scadenza predefinita è l'ultimo giorno del mese di acquisto ed è modificabile.
+- Le quote di Lucia e Mamma vengono incluse nei totali mensili, nelle scadenze e nei conteggi di pagato/scaduto della Home.
+- La quota di Lucia confluisce nella quota personale; quella di Mamma nella quota Mamma.
+- Aggiunta una scheda Conto Teresa in Home con residuo del mese, quote individuali e scadenza.
+- I movimenti storici senza data di saldo usano automaticamente la fine del mese di acquisto, senza modificare o cancellare i dati salvati.
+- I riepiloghi del Conto Teresa seguono il mese di saldo.
+- Riorganizzati riepiloghi e schede per migliorare la leggibilità su iPhone.

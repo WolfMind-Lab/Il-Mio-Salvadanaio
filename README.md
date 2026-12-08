@@ -1,9 +1,11 @@
-# Il Mio Salvadanaio — v19
+# Il Mio Salvadanaio — v23
 
-## Novità
-- La scheda Quota Lucia nella Home apre il dettaglio separato tra spese personali e quota SOGET/Comune del mese selezionato.
-- Nuova sezione Conto Teresa, con movimenti datati, categorie e ripartizione tra Lucia e Mamma.
-- Ripartizione 50/50 automatica oppure quota Lucia personalizzata con completamento automatico della quota Mamma.
-- Saldo indipendente per Lucia e Mamma, anche in un'unica operazione mensile, con data del saldo e possibilità di riapertura.
-- Riepilogo mensile e residui complessivi del conto Teresa, separati dalle altre spese e dai debiti.
-- Archivio locale e chiave di memorizzazione invariati: i dati precedenti restano compatibili.
+## Aggiornamenti
+- Il Conto Teresa prevede una data di saldo per ogni movimento, modificabile.
+- La data di saldo è preimpostata all'ultimo giorno del mese di acquisto, coerentemente con il saldo a fine mese; può essere cambiata manualmente.
+- I movimenti Teresa sono inclusi nello scadenzario mensile, nel totale delle quote aperte, negli importi pagati e nel calcolo degli importi scaduti.
+- La quota Teresa di Lucia confluisce nella quota personale di Lucia; quella di Mamma confluisce nella quota mensile di Mamma.
+- La Home mostra una scheda dedicata al Conto Teresa con totale aperto, quote individuali e prossima data di saldo.
+- I riepiloghi mensili del Conto Teresa sono basati sul mese di saldo, non sul mese dell'acquisto. I movimenti storici senza data di saldo assumono come scadenza l'ultimo giorno del mese di acquisto.
+- La sezione Conto Teresa è stata riordinata con riepiloghi più compatti e date di acquisto/saldo distinte.
+- Archivio locale e chiave di memorizzazione invariati; i movimenti precedenti sono mantenuti.
