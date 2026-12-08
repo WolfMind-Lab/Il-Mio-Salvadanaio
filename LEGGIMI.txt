@@ -140,3 +140,12 @@ AGGIORNAMENTO v14 — CORREZIONI ORDINI / RATE E ZOOM
 
 AGGIORNAMENTO v15 — CALENDARIO NON PIÙ APERTO AUTOMATICAMENTE
 Nel dettaglio ordine, il dialogo portava automaticamente il focus sul primo campo data e iOS apriva il calendario. Ora il focus iniziale viene assegnato al titolo del dettaglio. Il calendario si apre soltanto quando tocchi manualmente "Data prevista di pagamento". Gli altri moduli mantengono il proprio comportamento.
+
+AGGIORNAMENTO v16 — QUOTE SOGET / COMUNE IN TEMPO REALE
+Nel modulo "Modifica quota SOGET / Comune":
+- Quando inserisci la quota Lucia, la quota Papà viene completata istantaneamente per arrivare al totale della rata.
+- Se modifichi invece la quota Papà, si aggiorna automaticamente la quota Lucia.
+- Se cambi il totale della rata, il sistema ricalcola la quota Papà in base alla quota Lucia inserita.
+- Il riepilogo mostra se la somma è corretta o quanto resta da assegnare.
+- Dopo il salvataggio, una ripartizione modificata manualmente viene conservata e non più sovrascritta dal calcolo automatico.
+- Le altre rate non modificate manualmente continuano a seguire la percentuale calcolata dalle rate completamente pagate.
