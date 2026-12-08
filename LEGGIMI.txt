@@ -86,3 +86,10 @@ AGGIORNAMENTO v10 - DATA PAGAMENTO DAL DETTAGLIO ORDINE
 - La data prevista viene usata per il mese di competenza nei riepiloghi, nel calendario e nelle previsioni.
 - La modifica viene salvata subito sul dispositivo e il Dettaglio ordine si aggiorna automaticamente.
 - Per mantenere la rata nella data di scadenza, è sufficiente selezionare la stessa data della scadenza.
+
+
+CORREZIONE v11 - VALIDAZIONE DATA E MODIFICA UNIFICATA
+- Corretta la validazione della data prevista: ora accetta correttamente il valore ISO restituito dal selettore data di iOS.
+- Rimossa la seconda modifica della data prevista dalla schermata "Modifica rata".
+- La data prevista si gestisce dal solo Dettaglio ordine; la scadenza ufficiale resta distinta e modificabile nella scheda rata.
+- La data prevista continua a essere salvata su tutte le quote della stessa rata e usata per il mese di competenza.
