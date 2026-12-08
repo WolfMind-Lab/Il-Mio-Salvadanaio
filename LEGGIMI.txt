@@ -70,3 +70,11 @@ AGGIORNAMENTO v8 - FILTRO ACCOUNT E DATA PREVISTA DI PAGAMENTO
 - La data prevista viene usata per calendario, scadenze imminenti, storico e riepiloghi mensili, così la spesa viene conteggiata nel mese in cui prevedi di pagarla.
 - Puoi modificare la data prevista di ogni rata individualmente nella sezione Rate o nel dettaglio dell'ordine.
 I dati già presenti vengono mantenuti: per le rate precedenti senza data prevista viene usata la scadenza come data di pagamento prevista.
+
+
+AGGIORNAMENTO v9 - ORDINE CRONOLOGICO E DATE ITALIANE
+- Gli ordini sono ordinati per data di acquisto, dal più recente al meno recente, indipendentemente da quando sono stati inseriti nell'app. A parità di data, l'ordinamento per negozio rende la lista stabile.
+- Le rate sono ordinate in base alla data prevista di pagamento; il calendario e le scadenze sono in ordine cronologico.
+- Piani SOGET/Comune, singole rate, spese e previsioni sono mostrati in ordine di data.
+- Le date visualizzate nell'app sono nel formato italiano GG/MM/AAAA (es. 06/01/2027). Nei campi di inserimento resta il selettore data nativo dell'iPhone, che può presentare la data secondo la lingua e le impostazioni del dispositivo.
+- I dati esistenti non vengono cancellati o convertiti: l'ordinamento usa le date già salvate nel formato interno.
