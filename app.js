@@ -1,6 +1,6 @@
 const KEY='miosalvadanaio_local_vfinal';
 const $=id=>document.getElementById(id), euro=n=>new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'}).format(Number(n)||0), today=()=>{let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}, uid=()=>crypto.randomUUID();
-const PEOPLE=['Lucia','Mamma','Enzo'];
+const PEOPLE=['Lucia','Mamma','Enzo','Papà'];
 let db;
 try{db=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){db=null}
 if(!db||!db.orders)db={orders:[],rates:[],debts:[],expenses:[],future:[]};
@@ -45,12 +45,84 @@ function render(){
 }
 function itemHTML(x){let dateText=x.dueDate&&x.dueDate!==x.date?'Pagamento previsto '+esc(formatOrderDate(x.date))+' · Scadenza '+esc(formatOrderDate(x.dueDate)):esc(formatOrderDate(x.date||x.due));return `<div class="row"><div><div class="itemtitle">${esc(x.name||x.label)}</div><div class="meta">${dateText} · ${esc(x.person)} · ${esc(x.kind||'')}</div></div><div style="text-align:right"><div class="amount">${euro(x.amount)}</div><span class="pill ${x.status==='Pagata'?'green':x.status==='Prevista'?'':'orange'}">${esc(x.status)}</span></div></div>`}
 function remove(k,id){if(confirm('Eliminare questo elemento?')){if(k==='orders'){db.rates=db.rates.filter(x=>x.orderId!==id)}if(k==='debts'){/* all installments are nested and removed with the plan */}db[k]=db[k].filter(x=>x.id!==id);save()}}
-function toggle(k,id){let x=db[k].find(x=>x.id===id);x.status=x.status==='Pagata'?'Da pagare':'Pagata';x.paidDate=x.status==='Pagata'?today():'';save()}
+function toggle(k,id){
+ let x=db[k].find(x=>x.id===id);
+ x.status=x.status==='Pagata'?'Da pagare':'Pagata';
+ x.paidDate=x.status==='Pagata'?today():'';
+ if(k==='rates'&&x.orderId)autoSplitFutureInstallments(x.orderId);
+ save();
+}
+
 function orderPayableTotal(o){let total=Number(o.total)||0,fee=Number(o.fee)||0;return Math.round((total+(o.feeIncluded?0:fee))*100)/100}
 function rateLateFee(r){return Math.max(0,Number(r.lateFee)||0)}
 function ratePayable(r){return Math.round((Number(r.amount||0)+rateLateFee(r))*100)/100}
 function subtractDaysISO(iso,days){if(!iso)return '';let d=new Date(iso+'T12:00:00');d.setDate(d.getDate()-Math.max(0,Number(days)||0));return dateLocal(d)}
 function ratePlanningDate(r){return r.paymentDate||r.due||''}
+
+function autoSplitFutureInstallments(orderId){
+ const order=db.orders.find(o=>o.id===orderId);
+ if(!order)return;
+ const related=db.rates.filter(r=>r.orderId===orderId);
+ const groups=new Map();
+ related.forEach(r=>{
+   const key=String(r.number||'')+'|'+String(r.due||'');
+   if(!groups.has(key))groups.set(key,[]);
+   groups.get(key).push(r);
+ });
+ const paidShared=[...groups.values()].filter(g=>
+   g.length>=2&&g.every(r=>r.status==='Pagata')&&
+   g.filter(r=>Math.round(Number(r.amount||0)*100)>0).length>=2
+ );
+ if(!paidShared.length)return;
+ const totals={};
+ paidShared.forEach(g=>g.forEach(r=>{
+   const person=String(r.person||'').trim();
+   const cents=Math.max(0,Math.round(Number(r.amount||0)*100));
+   if(person&&person!=='Da definire'&&cents)totals[person]=(totals[person]||0)+cents;
+ }));
+ const people=Object.keys(totals).filter(p=>totals[p]>0).sort();
+ const weightTotal=people.reduce((s,p)=>s+totals[p],0);
+ if(people.length<2||!weightTotal)return;
+ const weights=Object.fromEntries(people.map(p=>[p,totals[p]/weightTotal]));
+ order.splitAuto={weights,basisInstallments:paidShared.map(g=>String(g[0].number||'')).filter(Boolean)};
+ const allocate=(cents)=>{
+   const parts=people.map(person=>{
+     const raw=cents*totals[person]/weightTotal;
+     const floor=Math.floor(raw);
+     return {person,cents:floor,remainder:raw-floor};
+   });
+   let remaining=cents-parts.reduce((s,x)=>s+x.cents,0);
+   parts.slice().sort((a,b)=>b.remainder-a.remainder||a.person.localeCompare(b.person)).slice(0,remaining).forEach(x=>{
+     const target=parts.find(y=>y.person===x.person);
+     target.cents++;
+   });
+   return parts;
+ };
+ [...groups.values()].forEach(g=>{
+   if(g.every(r=>r.status==='Pagata'))return;
+   // Do not rewrite an installment once any individual share has been paid.
+   if(g.some(r=>r.status==='Pagata'))return;
+   const baseCents=g.reduce((s,r)=>s+Math.max(0,Math.round(Number(r.amount||0)*100)),0);
+   if(baseCents<=0)return;
+   const lateCents=g.reduce((s,r)=>s+Math.max(0,Math.round(rateLateFee(r)*100)),0);
+   const template=g[0],groupId=template.groupId||uid();
+   const amounts=allocate(baseCents),lateParts=allocate(lateCents);
+   const replacement=amounts.map((part,i)=>({
+     ...template,
+     id:uid(),
+     groupId,
+     person:part.person,
+     amount:part.cents/100,
+     lateFee:(lateParts[i]?.cents||0)/100,
+     status:'Da pagare',
+     paidDate:''
+   }));
+   const ids=new Set(g.map(r=>r.id));
+   db.rates=db.rates.filter(r=>!ids.has(r.id));
+   db.rates.push(...replacement);
+ });
+}
+
 function formatOrderDate(value){if(!value)return 'Data non indicata';let d=new Date(value+'T12:00:00');return Number.isNaN(d.getTime())?String(value):d.toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit',year:'numeric'})}
 function newOrder(){
  openForm('Nuovo ordine Scalapay',`<label>Negozio</label><input name="store" required placeholder="Es. Zalando, MD, OVS"><div class="formgrid"><div><label>Account intestatario</label><select name="account">${opts(['Mio','Mamma','Enzo'],'Mio')}</select></div><div><label>Data acquisto</label><input name="date" type="date" value="${today()}"></div></div><label>Codice ordine / riferimento</label><input name="code" placeholder="Es. #OS26E1A00GK9"><label>Modalità di acquisto</label><select name="channel">${opts(['Online','Negozio fisico'],'Online')}</select><label>Importo ordine (€)</label><input name="total" type="number" step=".01" min=".01" required><label>Commissioni di servizio (€) · facoltative</label><input name="fee" type="number" step=".01" min="0" value="0"><label class="checkline"><input type="checkbox" name="feeIncluded"> Commissioni già incluse nell'importo indicato</label><label>Note</label><input name="notes">`,d=>db.orders.push({...d,id:uid(),total:+d.total,fee:+(d.fee||0),feeIncluded:d.feeIncluded==='on',channel:d.channel||'Online'}))
@@ -73,7 +145,7 @@ function showOrderDetail(id,preserveScroll=false){
  const dateLabel=v=>v?new Date(v+'T12:00:00').toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit',year:'numeric'}):'Data non indicata';
  const fee=Number(o.fee)||0;
  $('form').querySelector('.dlg-actions').style.display='none';$('dlgTitle').textContent='Dettaglio ordine';
- $('body').innerHTML=`<div class="order-detail-head"><div class="meta">${esc(dateLabel(o.date))}${o.code?' · '+esc(o.code):''}</div><div class="order-detail-total">${euro(orderPayableTotal(o))}</div><div class="meta">${esc(o.store)} · ${esc(o.account)}</div><div class="detail-tags"><span class="pill">${esc(o.channel||'Online')}</span><span class="pill">${o.feeIncluded?'Commissioni incluse':'Commissioni escluse'}</span></div></div><div class="detail-summary"><div><span>Rate totali</span><b>${installments.length}</b></div><div><span>Rate pagate</span><b>${installments.filter(g=>g.every(x=>x.status==='Pagata')).length}</b></div><div><span>Rate residue</span><b>${installments.filter(g=>g.some(x=>x.status!=='Pagata')).length}</b></div><div><span>Residuo da pagare</span><b>${euro(remaining)}</b></div></div><div class="detail-meta"><div><span>Commissioni di servizio ordine</span><b>${euro(fee)}</b></div><div><span>Commissioni per ritardo sulle rate</span><b>${euro(lateFees)}</b></div><div><span>Modalità</span><b>${esc(o.channel||'Online')}</b></div>${o.notes?`<div><span>Note</span><b>${esc(o.notes)}</b></div>`:''}</div><h3 class="detail-section-title">Piano dei pagamenti</h3>${installments.length?installments.map((g,i)=>{let base=g.reduce((a,x)=>a+Number(x.amount),0),late=g.reduce((a,x)=>a+rateLateFee(x),0),sum=g.reduce((a,x)=>a+ratePayable(x),0),done=g.every(x=>x.status==='Pagata'),num=String(g[0].number||('Rata '+(i+1))),due=String(g[0].due||'');return `<div class="detail-installment"><div class="row"><div><div class="meta">Pagamento previsto: ${esc(dateLabel(g[0].paymentDate||g[0].due))}</div><div class="meta">Scadenza: ${esc(dateLabel(g[0].due))}</div><b>${esc(num)}</b></div><span class="pill ${done?'green':'orange'}">${done?'Pagata':'Da pagare'}</span></div><div class="amount">${euro(sum)}</div><div class="detail-share"><span>Importo rata</span><b>${euro(base)}</b></div><div class="detail-share"><span>Commissione per ritardo</span><b>${euro(late)}</b></div><div class="detail-payment-control"><label for="paydate-${esc(g[0].id)}">Data prevista di pagamento</label><input id="paydate-${esc(g[0].id)}" type="date" value="${esc(g[0].paymentDate||g[0].due||'')}" onchange="changePaymentDate('${o.id}','${encodeURIComponent(num)}','${encodeURIComponent(due)}',this.value)"><p class="meta">La data scelta determina il mese in cui la rata compare nel riepilogo delle uscite. La scadenza ufficiale non cambia.</p></div>${g.map(x=>`<div class="detail-share"><span>${esc(x.person)} · ${x.status==='Pagata'?'Pagata':'Da pagare'}</span><b>${euro(ratePayable(x))}</b></div>`).join('')}<div class="actions"><button type="button" class="secondary" onclick="dlg.close();setLateFee('${o.id}','${encodeURIComponent(num)}','${due}')">${late?'Modifica commissione':'Aggiungi commissione ritardo'}</button></div></div>`}).join(''):'<div class="empty">Nessuna rata collegata a questo ordine. Usa «Genera rate» o «＋ Rata» per aggiungere il piano.</div>'}<div class="detail-footer"><button type="button" class="secondary" onclick="dlg.close()">Chiudi</button><button type="button" onclick="dlg.close();generate('${o.id}')">Genera rate</button><button type="button" class="secondary" onclick="dlg.close();newRate('${o.id}')">＋ Rata</button><button type="button" class="secondary" onclick="dlg.close();editOrder('${o.id}')">Modifica ordine</button></div>`;
+ $('body').innerHTML=`<div class="order-detail-head"><div class="meta">${esc(dateLabel(o.date))}${o.code?' · '+esc(o.code):''}</div><div class="order-detail-total">${euro(orderPayableTotal(o))}</div><div class="meta">${esc(o.store)} · ${esc(o.account)}</div><div class="detail-tags"><span class="pill">${esc(o.channel||'Online')}</span><span class="pill">${o.feeIncluded?'Commissioni incluse':'Commissioni escluse'}</span></div></div><div class="detail-summary"><div><span>Rate totali</span><b>${installments.length}</b></div><div><span>Rate pagate</span><b>${installments.filter(g=>g.every(x=>x.status==='Pagata')).length}</b></div><div><span>Rate residue</span><b>${installments.filter(g=>g.some(x=>x.status!=='Pagata')).length}</b></div><div><span>Residuo da pagare</span><b>${euro(remaining)}</b></div></div><div class="detail-meta"><div><span>Commissioni di servizio ordine</span><b>${euro(fee)}</b></div><div><span>Commissioni per ritardo sulle rate</span><b>${euro(lateFees)}</b></div><div><span>Modalità</span><b>${esc(o.channel||'Online')}</b></div>${o.notes?`<div><span>Note</span><b>${esc(o.notes)}</b></div>`:''}${o.splitAuto?.weights?`<div><span>Ripartizione automatica calcolata sulle rate pagate</span><b>${Object.entries(o.splitAuto.weights).map(([p,w])=>esc(p)+' '+(w*100).toLocaleString('it-IT',{maximumFractionDigits:2})+'%').join(' · ')}</b></div>`:''}</div><h3 class="detail-section-title">Piano dei pagamenti</h3>${installments.length?installments.map((g,i)=>{let base=g.reduce((a,x)=>a+Number(x.amount),0),late=g.reduce((a,x)=>a+rateLateFee(x),0),sum=g.reduce((a,x)=>a+ratePayable(x),0),done=g.every(x=>x.status==='Pagata'),num=String(g[0].number||('Rata '+(i+1))),due=String(g[0].due||'');return `<div class="detail-installment"><div class="row"><div><div class="meta">Pagamento previsto: ${esc(dateLabel(g[0].paymentDate||g[0].due))}</div><div class="meta">Scadenza: ${esc(dateLabel(g[0].due))}</div><b>${esc(num)}</b></div><span class="pill ${done?'green':'orange'}">${done?'Pagata':'Da pagare'}</span></div><div class="amount">${euro(sum)}</div><div class="detail-share"><span>Importo rata</span><b>${euro(base)}</b></div><div class="detail-share"><span>Commissione per ritardo</span><b>${euro(late)}</b></div><div class="detail-payment-control"><label for="paydate-${esc(g[0].id)}">Data prevista di pagamento</label><input id="paydate-${esc(g[0].id)}" type="date" value="${esc(g[0].paymentDate||g[0].due||'')}" onchange="changePaymentDate('${o.id}','${encodeURIComponent(num)}','${encodeURIComponent(due)}',this.value)"><p class="meta">La data scelta determina il mese in cui la rata compare nel riepilogo delle uscite. La scadenza ufficiale non cambia.</p></div>${g.map(x=>`<div class="detail-share"><span>${esc(x.person)} · ${x.status==='Pagata'?'Pagata':'Da pagare'}</span><b>${euro(ratePayable(x))}</b></div>`).join('')}<div class="actions"><button type="button" class="secondary" onclick="dlg.close();setLateFee('${o.id}','${encodeURIComponent(num)}','${due}')">${late?'Modifica commissione':'Aggiungi commissione ritardo'}</button></div></div>`}).join(''):'<div class="empty">Nessuna rata collegata a questo ordine. Usa «Genera rate» o «＋ Rata» per aggiungere il piano.</div>'}<div class="detail-footer"><button type="button" class="secondary" onclick="dlg.close()">Chiudi</button><button type="button" onclick="dlg.close();generate('${o.id}')">Genera rate</button><button type="button" class="secondary" onclick="dlg.close();newRate('${o.id}')">＋ Rata</button><button type="button" class="secondary" onclick="dlg.close();editOrder('${o.id}')">Modifica ordine</button></div>`;
  if(!$('dlg').open)$('dlg').showModal();$('body').scrollTop=detailScroll;
 }
 function changePaymentDate(orderId,encodedNumber,encodedDue,value){

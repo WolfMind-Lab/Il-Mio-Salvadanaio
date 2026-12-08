@@ -93,3 +93,15 @@ CORREZIONE v11 - VALIDAZIONE DATA E MODIFICA UNIFICATA
 - Rimossa la seconda modifica della data prevista dalla schermata "Modifica rata".
 - La data prevista si gestisce dal solo Dettaglio ordine; la scadenza ufficiale resta distinta e modificabile nella scheda rata.
 - La data prevista continua a essere salvata su tutte le quote della stessa rata e usata per il mese di competenza.
+
+
+AGGIORNAMENTO RIPARTIZIONE AUTOMATICA TRA PERSONE
+- Per ogni ordine Scalapay, l'app osserva le rate condivise che risultano interamente pagate.
+- Le quote effettivamente pagate vengono sommate per persona e usate per ricavare le percentuali reali di partecipazione.
+- Le percentuali vengono applicate automaticamente alle rate future non ancora pagate, anche se gli importi delle rate sono differenti.
+- Le somme vengono calcolate al centesimo; l'eventuale centesimo residuo viene assegnato in modo deterministico per far coincidere sempre la somma con l'importo della rata.
+- Le rate già pagate e le rate parzialmente pagate non vengono modificate.
+- La ripartizione risultante è mostrata nel Dettaglio ordine.
+
+- Aggiunta anche la persona Papà tra i soggetti selezionabili per le quote delle rate Scalapay.
+- Gli arrotondamenti sono distribuiti con il metodo dei maggiori resti, per ripartire i centesimi nel modo più equo.
