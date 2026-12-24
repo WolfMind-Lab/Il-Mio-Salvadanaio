@@ -1,11 +1,21 @@
-# Il Mio Salvadanaio — v23
+# Il Mio Salvadanaio — v24
 
 ## Aggiornamenti
-- Il Conto Teresa prevede una data di saldo per ogni movimento, modificabile.
-- La data di saldo è preimpostata all'ultimo giorno del mese di acquisto, coerentemente con il saldo a fine mese; può essere cambiata manualmente.
-- I movimenti Teresa sono inclusi nello scadenzario mensile, nel totale delle quote aperte, negli importi pagati e nel calcolo degli importi scaduti.
-- La quota Teresa di Lucia confluisce nella quota personale di Lucia; quella di Mamma confluisce nella quota mensile di Mamma.
-- La Home mostra una scheda dedicata al Conto Teresa con totale aperto, quote individuali e prossima data di saldo.
-- I riepiloghi mensili del Conto Teresa sono basati sul mese di saldo, non sul mese dell'acquisto. I movimenti storici senza data di saldo assumono come scadenza l'ultimo giorno del mese di acquisto.
-- La sezione Conto Teresa è stata riordinata con riepiloghi più compatti e date di acquisto/saldo distinte.
-- Archivio locale e chiave di memorizzazione invariati; i movimenti precedenti sono mantenuti.
+- Le spese supportano pagamenti parziali multipli con importo, data e nota facoltativa.
+- Ogni spesa mostra quota personale, totale già pagato e residuo aggiornato automaticamente.
+- Lo storico dei pagamenti è consultabile nella scheda della singola spesa; un singolo pagamento può essere annullato senza eliminare l'intera spesa.
+- Le spese parzialmente pagate restano incluse nello scadenzario e nelle previsioni per il solo importo residuo.
+- I vecchi dati sono compatibili: le spese precedentemente segnate come pagate vengono considerate saldate anche senza uno storico dettagliato.
+- Archivio locale e chiave di memorizzazione invariati: i dati già presenti sul dispositivo vengono conservati.
+
+## Esempio: rimborso a papà
+Per una spesa con quota personale di 50 €, registra un pagamento di 10 €, poi uno di 20 €. L'app mostrerà 30 € pagati e 20 € residui. Registra il saldo finale quando consegni gli ultimi 20 €.
+
+## Dati e backup
+- Il registro resta locale nel browser del dispositivo e non sincronizza automaticamente altri telefoni.
+- Esporta regolarmente un backup JSON e conservalo in File/iCloud Drive.
+- Prima di ripristinare, esporta il registro attuale: l'importazione sostituisce i dati presenti.
+- Non cancellare i dati di Safari senza aver prima salvato un backup.
+
+## Installazione
+Pubblicare tutti i file su hosting HTTPS. Su iPhone, aprire il sito con Safari > Condividi > Aggiungi alla schermata Home. Dopo l'aggiornamento, riaprire la PWA con connessione internet per scaricare i nuovi file.

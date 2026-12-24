@@ -178,3 +178,13 @@ AGGIORNAMENTO v23 — CONTO TERESA, SCADENZE E HOME
 - I movimenti storici senza data di saldo usano automaticamente la fine del mese di acquisto, senza modificare o cancellare i dati salvati.
 - I riepiloghi del Conto Teresa seguono il mese di saldo.
 - Riorganizzati riepiloghi e schede per migliorare la leggibilità su iPhone.
+
+
+IL MIO SALVADANAIO — VERSIONE 24
+PAGAMENTI PARZIALI DELLE SPESE
+- Ogni spesa può ricevere più pagamenti, ciascuno con importo, data e nota facoltativa.
+- La scheda della spesa mostra quota personale, totale pagato e residuo.
+- I pagamenti sono consultabili e possono essere annullati singolarmente.
+- Le spese parzialmente pagate restano nello scadenzario per il solo importo residuo.
+- I dati precedenti sono mantenuti; le spese già segnate come Pagata sono considerate saldate.
+- Chiave dell'archivio locale invariata.
