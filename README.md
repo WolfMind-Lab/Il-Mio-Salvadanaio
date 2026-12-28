@@ -27,3 +27,13 @@ Pubblicare tutti i file su hosting HTTPS. Su iPhone, aprire il sito con Safari >
 - Scadenza mensile automatica con giorno ufficiale configurabile.
 - Registrazione di importo e data effettivi del rinnovo/ricarica, anche quando inferiori all'importo previsto.
 - Migrazione delle vecchie voci di abbonamento senza cambiare la chiave dei dati locali.
+
+
+## Versione 26 – rinnovi mensili e ricerca ordini
+
+- Ricerca ordini Scalapay tramite codice, ignorando spazi, trattini, cancelleti e differenze tra maiuscole/minuscole.
+- Spese occasionali e abbonamenti ricorrenti restano in sezioni distinte.
+- Le scadenze degli abbonamenti sono generate mese per mese usando il giorno ufficiale impostato.
+- Ogni rinnovo/ricarica registra importo realmente pagato, data effettiva e nota; sono consentite più ricariche nello stesso periodo.
+- Migrazione più robusta delle vecchie voci ricorrenti, anche quando l'archivio contiene già una lista abbonamenti.
+- Le voci Very Mobile vengono classificate come Telefonia; l'abbonamento Kyma autobus come Trasporti quando riconoscibile. Le multe Kyma restano spese occasionali.

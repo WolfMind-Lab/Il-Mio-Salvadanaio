@@ -3,18 +3,43 @@ const $=id=>document.getElementById(id), euro=n=>new Intl.NumberFormat('it-IT',{
 const PEOPLE=['Lucia','Mamma','Enzo','Papà'];
 let db;
 try{db=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){db=null}
-if(!db||!db.orders)db={orders:[],rates:[],debts:[],expenses:[],future:[],teresa:[]};
+if(!db||!db.orders)db={orders:[],rates:[],debts:[],expenses:[],future:[],teresa:[],subscriptions:[]};
 if(!Array.isArray(db.teresa))db.teresa=[];
-if(!Array.isArray(db.subscriptions)){
- db.subscriptions=[];
- const legacy=(db.expenses||[]).filter(x=>['Abbonamento','Ricarica telefonica','Telefonia'].includes(x.category));
- legacy.forEach(x=>{
-  const due=x.due||today(),period=due.slice(0,7),payments=(Array.isArray(x.payments)?x.payments:[]);
-  if(!payments.length&&x.status==='Pagata')payments.push({amount:Number(x.share)||0,date:x.paidDate||due,note:'Pagamento migrato'});
-  db.subscriptions.push({id:x.id||uid(),name:x.name,category:x.category==='Ricarica telefonica'||x.category==='Telefonia'?'Telefonia':'Abbonamento digitale',amount:Number(x.share??x.total)||0,person:x.person||'Lucia',day:Math.max(1,Math.min(31,Number(due.slice(8,10))||1)),activeFrom:period,payments:payments.map(p=>({id:p.id||uid(),period:(p.date||due).slice(0,7),amount:Number(p.amount)||0,paidDate:p.date||due,note:p.note||''}))});
+if(!Array.isArray(db.expenses))db.expenses=[];
+if(!Array.isArray(db.subscriptions))db.subscriptions=[];
+function normalizedOrderCode(value){return String(value??'').toLocaleLowerCase('it').replace(/[^a-z0-9]/g,'')}
+function migrateLegacySubscriptions(target){
+ if(!Array.isArray(target.subscriptions))target.subscriptions=[];
+ if(!Array.isArray(target.expenses))target.expenses=[];
+ const kept=[];
+ target.expenses.forEach(x=>{
+  const category=String(x.category||'').trim();
+  const name=String(x.name||'').trim();
+  const lower=name.toLocaleLowerCase('it');
+  const kymaBus=/kyma/.test(lower)&&(/(bus|autobus|abbonament)/.test(lower)||category==='Abbonamento')&&!/mult/.test(lower);
+  const veryMobile=/very\s*mobile/.test(lower);
+  const legacyCategory=['Abbonamento','Ricarica telefonica','Telefonia'].includes(category);
+  if(!legacyCategory&&!kymaBus&&!veryMobile){kept.push(x);return}
+  const due=x.due||today(),period=due.slice(0,7),person=x.person||'Lucia';
+  const existing=target.subscriptions.some(s=>(x.id&&s.id===x.id)||(String(s.name||'').trim().toLocaleLowerCase('it')===lower&&String(s.person||'Lucia')===person));
+  if(!existing){
+   let payments=Array.isArray(x.payments)?x.payments:[];
+   if(!payments.length&&x.status==='Pagata')payments=[{amount:Number(x.share)||0,date:x.paidDate||due,note:'Pagamento migrato'}];
+   const serviceCategory=veryMobile?'Telefonia':kymaBus?'Trasporti':category==='Ricarica telefonica'||category==='Telefonia'?'Telefonia':'Abbonamento digitale';
+   target.subscriptions.push({id:x.id||uid(),name,category:serviceCategory,amount:Number(x.share??x.total)||0,person,day:Math.max(1,Math.min(31,Number(due.slice(8,10))||1)),activeFrom:period,payments:payments.map(p=>({id:p.id||uid(),period:(p.period||p.date||due).slice(0,7),amount:Number(p.amount)||0,paidDate:p.paidDate||p.date||due,note:p.note||''}))});
+  }
  });
- db.expenses=(db.expenses||[]).filter(x=>!['Abbonamento','Ricarica telefonica','Telefonia'].includes(x.category));
+ target.expenses=kept;
+ target.subscriptions.forEach(s=>{
+  if(!Array.isArray(s.payments))s.payments=[];
+  const lower=String(s.name||'').toLocaleLowerCase('it');
+  if(/very\s*mobile/.test(lower))s.category='Telefonia';
+  else if(/kyma/.test(lower)&&(/(bus|autobus|abbonament)/.test(lower)||['Abbonamento','Abbonamento digitale'].includes(s.category))&&!/mult/.test(lower))s.category='Trasporti';
+  if(!s.day)s.day=1;
+  if(!s.activeFrom)s.activeFrom=today().slice(0,7);
+ });
 }
+migrateLegacySubscriptions(db);
 (db.debts||[]).forEach(d=>(d.installments||[]).forEach(r=>{
  if(!r.shares){
    if(r.person==='Lucia'||r.person==='Papà')r.shares={Lucia:r.person==='Lucia'?+r.amount:0,'Papà':r.person==='Papà'?+r.amount:0};
@@ -94,7 +119,7 @@ function removeSubscriptionPayment(id,paymentId){
  s.payments=s.payments.filter(p=>p.id!==paymentId);save();
 }
 function newSubscription(){
- openForm('Nuovo abbonamento ricorrente',`<label>Nome servizio</label><input name="name" required placeholder="Es. ChatGPT, iCloud+, Very Mobile"><label>Importo previsto per rinnovo / ricarica (€)</label><input name="amount" type="number" min="0" step=".01" required><label>Categoria</label><select name="category">${opts(['Abbonamento digitale','Telefonia','Casa','Altro'],'Abbonamento digitale')}</select><label>Persona</label>${personSelect('Lucia',false)}<label>Giorno di scadenza ufficiale</label><input name="day" type="number" min="1" max="31" value="27" required><label>Primo mese da monitorare</label><input name="activeFrom" type="month" value="${today().slice(0,7)}" required><div class="notice">Il rinnovo comparirà automaticamente ogni mese. Il giorno viene adattato all’ultimo giorno dei mesi più corti.</div>`,d=>db.subscriptions.push({id:uid(),name:d.name,amount:+d.amount,category:d.category,person:d.person||'Lucia',day:+d.day,activeFrom:d.activeFrom,payments:[]}));
+ openForm('Nuovo abbonamento ricorrente',`<label>Nome servizio</label><input name="name" required placeholder="Es. ChatGPT, iCloud+, Very Mobile"><label>Importo previsto per rinnovo / ricarica (€)</label><input name="amount" type="number" min="0" step=".01" required><label>Categoria</label><select name="category">${opts(['Abbonamento digitale','Telefonia','Trasporti','Casa','Altro'],'Abbonamento digitale')}</select><label>Persona</label>${personSelect('Lucia',false)}<label>Giorno di scadenza ufficiale</label><input name="day" type="number" min="1" max="31" value="27" required><label>Primo mese da monitorare</label><input name="activeFrom" type="month" value="${today().slice(0,7)}" required><div class="notice">Il rinnovo comparirà automaticamente ogni mese. Il giorno viene adattato all’ultimo giorno dei mesi più corti.</div>`,d=>db.subscriptions.push({id:uid(),name:d.name,amount:+d.amount,category:d.category,person:d.person||'Lucia',day:+d.day,activeFrom:d.activeFrom,payments:[]}));
 }
 function editSubscription(id){
  const s=db.subscriptions.find(x=>x.id===id);if(!s)return;
@@ -141,11 +166,11 @@ function render(){
    </div>
    <div class="actions"><button class="full" onclick="go('debtsPage')">Apri SOGET e Comune · dettagli e priorità →</button></div>
   </div>`:'<div class="card"><div class="empty">Nessun piano SOGET o Comune inserito.</div><button class="full" onclick="go(\'debtsPage\')">Aggiungi un piano</button></div>';
- const accountFilter=$('ordersAccount')?.value||'',codeQuery=($('ordersSearch')?.value||'').trim().toLocaleLowerCase('it');
- const visibleOrders=db.orders.filter(o=>(!accountFilter||o.account===accountFilter)&&(!codeQuery||String(o.code||'').toLocaleLowerCase('it').includes(codeQuery))).slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')||String(a.store||'').localeCompare(String(b.store||''),'it'));
+ const accountFilter=$('ordersAccount')?.value||'',codeQuery=normalizedOrderCode($('ordersSearch')?.value||'');
+ const visibleOrders=db.orders.filter(o=>(!accountFilter||o.account===accountFilter)&&(!codeQuery||normalizedOrderCode(o.code||'').includes(codeQuery))).slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')||String(a.store||'').localeCompare(String(b.store||''),'it'));
  const accountNames=['Mio','Mamma','Enzo'];
  $('ordersAccountSummary').innerHTML=accountNames.map(a=>{let list=db.orders.filter(o=>o.account===a),total=list.reduce((s,o)=>s+orderPayableTotal(o),0);return `<div class="card"><div class="meta">Intestatario: ${esc(a)}</div><b>${list.length} ordini</b><div class="amount">${euro(total)}</div><div class="meta">Valore complessivo degli ordini</div></div>`}).join('');
- $('ordersList').innerHTML=visibleOrders.length?visibleOrders.map(o=>{let linked=db.rates.filter(r=>r.orderId===o.id),paid=linked.filter(r=>r.status==='Pagata').reduce((s,r)=>s+ratePayable(r),0),unpaidLate=linked.filter(r=>r.status!=='Pagata').reduce((s,r)=>s+rateLateFee(r),0),paidBase=linked.filter(r=>r.status==='Pagata').reduce((s,r)=>s+Number(r.amount),0),rem=Math.max(0,orderPayableTotal(o)-paidBase)+unpaidLate,groups=new Set(linked.map(r=>(r.number||'')+'|'+(r.due||''))),paidGroups=[...groups].filter(k=>linked.filter(r=>(r.number||'')+'|'+(r.due||'')===k).every(r=>r.status==='Pagata')).length;return `<div class="card order-card"><button class="order-open" onclick="showOrderDetail('${o.id}')" aria-label="Apri dettaglio ordine ${esc(o.store)}"><div class="row"><b>${esc(o.store)}</b><span class="pill">${esc(o.account)}</span></div><div class="meta">${esc(formatOrderDate(o.date))} · ${esc(o.channel||'Online')}${o.code?' · '+esc(o.code):''}</div><div class="row"><span class="amount">${euro(orderPayableTotal(o))}</span><span class="muted">Residuo ${euro(rem)}</span></div><div class="meta">${groups.size?`${paidGroups} di ${groups.size} rate pagate`:'Piano rate non ancora inserito'} · ${Number(o.fee)?'Commissioni ordine '+euro(o.fee):'Nessuna commissione ordine'}${linked.some(r=>rateLateFee(r)>0)?' · Ritardi '+euro(linked.reduce((s,r)=>s+rateLateFee(r),0)):''}</div><span class="order-detail-link">Visualizza dettaglio e piano rate →</span></button><div class="actions"><button onclick="generate('${o.id}')">Genera rate</button><button class="secondary" onclick="newRate('${o.id}')">＋ Rata</button><button class="secondary" onclick="editOrder('${o.id}')">Modifica</button><button class="secondary" onclick="remove('orders','${o.id}')">Elimina</button></div></div>`}).join(''):'<div class="empty">'+(codeQuery?'Nessun ordine trovato con questo codice.':accountFilter?'Nessun ordine per questo account.':'Nessun ordine registrato.')+'</div>';
+ $('ordersList').innerHTML=visibleOrders.length?visibleOrders.map(o=>{let linked=db.rates.filter(r=>r.orderId===o.id),paid=linked.filter(r=>r.status==='Pagata').reduce((s,r)=>s+ratePayable(r),0),unpaidLate=linked.filter(r=>r.status!=='Pagata').reduce((s,r)=>s+rateLateFee(r),0),paidBase=linked.filter(r=>r.status==='Pagata').reduce((s,r)=>s+Number(r.amount),0),rem=Math.max(0,orderPayableTotal(o)-paidBase)+unpaidLate,groups=new Set(linked.map(r=>(r.number||'')+'|'+(r.due||''))),paidGroups=[...groups].filter(k=>linked.filter(r=>(r.number||'')+'|'+(r.due||'')===k).every(r=>r.status==='Pagata')).length;return `<div class="card order-card"><button class="order-open" onclick="showOrderDetail('${o.id}')" aria-label="Apri dettaglio ordine ${esc(o.store)}"><div class="row"><b>${esc(o.store)}</b><span class="pill">${esc(o.account)}</span></div><div class="meta">${esc(formatOrderDate(o.date))} · ${esc(o.channel||'Online')}${o.code?' · '+esc(o.code):''}</div><div class="row"><span class="amount">${euro(orderPayableTotal(o))}</span><span class="muted">Residuo ${euro(rem)}</span></div><div class="meta">${groups.size?`${paidGroups} di ${groups.size} rate pagate`:'Piano rate non ancora inserito'} · ${Number(o.fee)?'Commissioni ordine '+euro(o.fee):'Nessuna commissione ordine'}${linked.some(r=>rateLateFee(r)>0)?' · Ritardi '+euro(linked.reduce((s,r)=>s+rateLateFee(r),0)):''}</div><span class="order-detail-link">Visualizza dettaglio e piano rate →</span></button><div class="actions"><button onclick="generate('${o.id}')">Genera rate</button><button class="secondary" onclick="newRate('${o.id}')">＋ Rata</button><button class="secondary" onclick="editOrder('${o.id}')">Modifica</button><button class="secondary" onclick="remove('orders','${o.id}')">Elimina</button></div></div>`}).join(''):'<div class="empty">'+(codeQuery?'Nessun ordine trovato con questo codice.':accountFilter?'Nessun ordine per questo account.':'Nessun ordine trovato. Controlla il codice inserito o rimuovi il filtro.')+'</div>';
  let rf= $('rfPerson').value,rs=$('rfStatus').value,allR=db.rates.slice().sort((a,b)=>ratePlanningDate(a).localeCompare(ratePlanningDate(b))),groups=new Map();allR.forEach(x=>{let k=x.groupId||(x.orderId&&x.number&&x.due?`legacy:${x.orderId}:${x.number}:${x.due}`:x.id);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(x)});let cards=[...groups.values()].filter(g=>(!rf||g.some(x=>x.person===rf))&&(!rs||g.some(x=>x.status===rs)));$('ratesList').innerHTML=cards.length?cards.map(g=>{let first=g[0],sum=g.reduce((a,x)=>a+ratePayable(x),0);return `<div class="card"><div class="row"><div><b>${esc(first.label)}</b><div class="meta">Pagamento previsto ${esc(formatOrderDate(first.paymentDate||first.due))} · Scadenza ${esc(formatOrderDate(first.due))} · ${esc(first.number||'')} · Account ${esc(first.account||'')}</div></div><div class="amount">${euro(sum)}</div></div>${g.map(x=>`<div class="item"><div class="row"><div>${esc(x.person)} <span class="pill ${x.status==='Pagata'?'green':'orange'}">${x.status}</span></div><b>${euro(ratePayable(x))}</b></div>${rateLateFee(x)?`<div class="meta">Quota base ${euro(x.amount)} · Commissione ritardo ${euro(rateLateFee(x))}</div>`:''}<div class="actions"><button onclick="toggle('rates','${x.id}')">${x.status==='Pagata'?'Riapri quota':'Segna quota pagata'}</button><button class="secondary" onclick="editRate('${x.id}')">Modifica quota</button><button class="secondary" onclick="remove('rates','${x.id}')">Elimina quota</button></div></div>`).join('')}</div>`}).join(''):'<div class="empty">Nessuna rata registrata.</div>';
  const debtMonthRows=db.debts.flatMap(d=>d.installments.map((r,i)=>({d,r,i}))).filter(x=>inMonth(x.r.due,m));
  const debtMonthOpen=debtMonthRows.filter(({r})=>['Lucia','Papà'].some(p=>+((r.shares||{})[p]||0)>0&&debtShareStatus(r,p)!=='Pagata'));
@@ -528,9 +553,7 @@ function restore(){
   const restored={orders:[],rates:[],debts:[],expenses:[],future:[],teresa:[],subscriptions:[],...source};
   if(!Array.isArray(restored.teresa))restored.teresa=[];
   if(!Array.isArray(restored.subscriptions))restored.subscriptions=[];
-  if(!Array.isArray(source.subscriptions)){
-   restored.expenses=(restored.expenses||[]).filter(x=>{if(!['Abbonamento','Ricarica telefonica','Telefonia'].includes(x.category))return true;const due=x.due||today(),payments=Array.isArray(x.payments)?x.payments:[];restored.subscriptions.push({id:x.id||uid(),name:x.name,amount:Number(x.share??x.total)||0,category:x.category==='Ricarica telefonica'||x.category==='Telefonia'?'Telefonia':'Abbonamento digitale',person:x.person||'Lucia',day:Math.max(1,Math.min(31,Number(due.slice(8,10))||1)),activeFrom:due.slice(0,7),payments:payments.map(p=>({id:p.id||uid(),period:(p.date||due).slice(0,7),amount:Number(p.amount)||0,paidDate:p.date||due,note:p.note||''}))});return false});
-  }
+  migrateLegacySubscriptions(restored);
   try{localStorage.setItem(KEY,JSON.stringify(restored));db=restored;}
   catch(e){alert('Backup letto correttamente, ma non è stato possibile salvarlo nell’archivio locale. Verifica lo spazio disponibile.');return}
   try{render();alert('Backup ripristinato correttamente.')}catch(e){console.error('Backup ripristinato, aggiornamento schermata non riuscito:',e);alert('Backup ripristinato e salvato. Ricarica la pagina per visualizzare i dati.');}

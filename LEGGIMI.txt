@@ -197,3 +197,11 @@ PAGAMENTI PARZIALI DELLE SPESE
 - Le spese parzialmente pagate restano nello scadenzario per il solo importo residuo.
 - I dati precedenti sono mantenuti; le spese già segnate come Pagata sono considerate saldate.
 - Chiave dell'archivio locale invariata.
+
+
+VERSIONE 26
+- Ricerca ordini tramite codice con confronto tollerante a spazi e segni di punteggiatura.
+- Migrazione delle voci ricorrenti dalla vecchia sezione Spese alla sezione Abbonamenti.
+- Kyma autobus e Very Mobile sono trattati come servizi ricorrenti; la multa Kyma resta una spesa occasionale.
+- Ogni rinnovo mensile conserva separatamente scadenza ufficiale, data effettiva, importo previsto e importo effettivamente pagato.
+- Le ricariche telefoniche possono avere importi diversi dal costo previsto e più movimenti nello stesso mese.
