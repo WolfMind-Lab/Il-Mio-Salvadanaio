@@ -19,3 +19,11 @@ Per una spesa con quota personale di 50 €, registra un pagamento di 10 €, po
 
 ## Installazione
 Pubblicare tutti i file su hosting HTTPS. Su iPhone, aprire il sito con Safari > Condividi > Aggiungi alla schermata Home. Dopo l'aggiornamento, riaprire la PWA con connessione internet per scaricare i nuovi file.
+
+
+## Versione 25 — Ordini e abbonamenti ricorrenti
+- Ricerca ordini tramite codice o riferimento.
+- Spese occasionali e abbonamenti ricorrenti in aree separate.
+- Scadenza mensile automatica con giorno ufficiale configurabile.
+- Registrazione di importo e data effettivi del rinnovo/ricarica, anche quando inferiori all'importo previsto.
+- Migrazione delle vecchie voci di abbonamento senza cambiare la chiave dei dati locali.

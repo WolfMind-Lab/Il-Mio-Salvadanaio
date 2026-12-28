@@ -1,3 +1,12 @@
+IL MIO SALVADANAIO — VERSIONE 25
+
+NOVITÀ DI QUESTA REVISIONE
+1. Ricerca degli ordini Scalapay tramite codice ordine o riferimento, con ricerca parziale senza distinzione tra maiuscole e minuscole.
+2. Separazione della sezione Spese dagli Abbonamenti ricorrenti.
+3. Gli abbonamenti ricorrenti generano automaticamente la scadenza mensile in base al giorno ufficiale scelto; nei mesi più corti il giorno viene adattato all'ultimo giorno disponibile.
+4. Per ogni rinnovo o ricarica si registra la data effettiva e l'importo realmente pagato, anche se diverso dall'importo previsto. È possibile aggiungere più ricariche nello stesso mese e annullare una singola registrazione.
+5. Le vecchie voci con categoria «Abbonamento» vengono migrate automaticamente nella nuova sezione, conservando i pagamenti già registrati. La chiave dell'archivio locale non cambia.
+
 IL MIO SALVADANAIO — VERSIONE 21
 
 CORREZIONI DI QUESTA REVISIONE
